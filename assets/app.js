@@ -13,7 +13,67 @@
   }
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
+  function initCommitteeNote() {
+    const noteSection = document.getElementById('committee-note')
+    if (!noteSection) return
+    let payload = null
+    try {
+      payload = JSON.parse(document.getElementById('committeeNoteData')?.textContent || 'null')
+    } catch {
+      payload = null
+    }
+    const plainNode = document.getElementById('committeeNotePlain')
+    const statusNode = document.getElementById('committeeNoteStatus')
+    const fallbackPlain = plainNode?.textContent || ''
+
+    function setNoteStatus(message) {
+      if (statusNode) statusNode.textContent = message
+    }
+
+    function selectNoteText() {
+      if (!plainNode || typeof window.getSelection !== 'function' || typeof document.createRange !== 'function') return
+      try {
+        const range = document.createRange()
+        range.selectNodeContents(plainNode)
+        const selection = window.getSelection()
+        if (selection) {
+          selection.removeAllRanges()
+          selection.addRange(range)
+        }
+      } catch {
+        // Selection fallback is best-effort only.
+      }
+    }
+
+    Array.from(noteSection.querySelectorAll('[data-copy-note]')).forEach(function (button) {
+      button.addEventListener('click', function () {
+        const format = button.dataset.copyNote === 'markdown' ? 'markdown' : 'plainText'
+        const label = format === 'markdown' ? 'Markdown citation' : 'committee note'
+        const text = (payload && typeof payload[format] === 'string' && payload[format]) || fallbackPlain
+        if (!text) return
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () {
+            setNoteStatus('Copied ' + label + ' with figure, clocks, source link, and caveat.')
+          }, function () {
+            selectNoteText()
+            setNoteStatus('Clipboard blocked; selected the ' + label + ' below for manual copy.')
+          })
+        } else {
+          selectNoteText()
+          setNoteStatus('Clipboard unavailable; selected the ' + label + ' below for manual copy.')
+        }
+      })
+    })
+
+    noteSection.querySelector('[data-print-note]')?.addEventListener('click', function () {
+      if (typeof window.print === 'function') window.print()
+    })
+  }
+
+  initCommitteeNote()
+
   const wire = document.getElementById('wire')
+  if (!wire) return
   const buttons = Array.from(document.querySelectorAll('[data-filter]'))
   const cards = Array.from(document.querySelectorAll('[data-story]'))
   const search = document.getElementById('storySearch')

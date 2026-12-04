@@ -1533,3 +1533,214 @@ export function buildAppFeed(
     notices: normalizedNotices,
   }
 }
+
+const COMMITTEE_SHORT_DATE = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+function formatCommitteeClock(value) {
+  if (!value || !Number.isFinite(Date.parse(value))) return 'Not supplied by source'
+  const iso = new Date(value).toISOString()
+  const label = COMMITTEE_SHORT_DATE.format(new Date(iso))
+  return iso.endsWith('T00:00:00.000Z') ? `${iso.slice(0, 10)} (${label})` : `${iso} (${label})`
+}
+
+function formatCorrectionRecordedAt(value) {
+  const raw = String(value || '').trim()
+  if (!raw || !Number.isFinite(Date.parse(raw))) return raw || 'Not supplied by source'
+  const utcIso = new Date(raw).toISOString()
+  const label = COMMITTEE_SHORT_DATE.format(new Date(utcIso))
+  return raw === utcIso ? `${raw} (${label} UTC)` : `${raw} (${utcIso} / ${label} UTC)`
+}
+
+function describeSourceFormat(url) {
+  const text = String(url || '')
+  const isMutableDatedJson = /^https:\/\/liquilens-undertow\.com\/dispatch\/\d{4}-\d{2}-\d{2}\.json(?:[?#]|$)/i.test(text)
+  const isJsonSource = /\.json(?:[?#]|$)/i.test(text)
+  const isLiveRollingBoard = /^https:\/\/liquilens\.in\/desk\/#/i.test(text)
+  const notes = []
+  if (isMutableDatedJson) notes.push('latest edition for that date; mutable JSON URL')
+  else if (isJsonSource) notes.push('JSON')
+  if (isLiveRollingBoard) notes.push('live rolling board; no static archive')
+  return {
+    isMutableDatedJson,
+    isJsonSource,
+    isLiveRollingBoard,
+    shortTag: isMutableDatedJson ? ' (latest for date, mutable JSON)' : isJsonSource ? ' (JSON)' : isLiveRollingBoard ? ' (live board)' : '',
+    detailSuffix: notes.length ? `, ${notes.join('; ')}` : '',
+  }
+}
+
+/**
+ * Build deterministic plain-text and Markdown committee-note excerpts for an
+ * individual interpreted briefing or house article. Preserves exact figures and
+ * units, captured-edition clocks, recorded metadata corrections, mutable-source
+ * disclosures, canonical source links, conditional normalized-digest scope, and
+ * verbatim caveats without adding market claims.
+ */
+export function buildCommitteeNote(record) {
+  if (record?.lane === 'INTERPRETED') {
+    const source = record.source || {}
+    const evidence = record.evidence || {}
+    const sourceFmt = describeSourceFormat(source.url)
+    const sourceTag = `${source.label || 'Source'}${sourceFmt.detailSuffix}`
+    const copyMode = record.copyState === 'REVIEWED' ? 'reviewed plain English' : 'source-grounded explanation'
+    const corrections = Array.isArray(record.corrections) ? record.corrections : []
+    const correctedFields = new Set(corrections.flatMap((entry) => array(entry?.fields)))
+    const publishedCorrected = correctedFields.has('published_at') || correctedFields.has('published')
+    const eventCorrected = correctedFields.has('event_time') || correctedFields.has('clocks.event_time')
+    const knowledgeCorrected = correctedFields.has('knowledge_time') || correctedFields.has('clocks.knowledge_time')
+    const published = formatCommitteeClock(record.publishedAt)
+    const eventClock = formatCommitteeClock(evidence.eventTime)
+    const knowledgeClock = formatCommitteeClock(evidence.knowledgeTime)
+    const publishedIso = Number.isFinite(Date.parse(record.publishedAt))
+      ? new Date(record.publishedAt).toISOString()
+      : String(record.publishedAt || 'Not supplied')
+    const knowledgeIso = Number.isFinite(Date.parse(evidence.knowledgeTime))
+      ? new Date(evidence.knowledgeTime).toISOString()
+      : String(evidence.knowledgeTime || 'Not supplied')
+    const editionComparisonPlain = sourceFmt.isMutableDatedJson
+      ? [`Edition comparison note: Figures and caveat above reflect My Quant's captured edition (published ${publishedIso}; knowledge clock ${knowledgeIso}). The date-based JSON URL serves the latest ${source.label || 'upstream'} edition for that date and may reflect a later upstream revision; no immutable upstream snapshot URL is provided.`]
+      : sourceFmt.isLiveRollingBoard
+        ? [`Edition comparison note: Figures and caveat above reflect My Quant's captured edition (published ${publishedIso}; knowledge clock ${knowledgeIso}). The ${source.label || 'upstream'} desk URL opens a live rolling board without a static archive.`]
+        : []
+    const editionComparisonMd = sourceFmt.isMutableDatedJson
+      ? [`- **Edition comparison note:** Figures and caveat above reflect My Quant's captured edition (published \`${publishedIso}\`; knowledge clock \`${knowledgeIso}\`). The date-based JSON URL serves the latest ${source.label || 'upstream'} edition for that date and may reflect a later upstream revision; no immutable upstream snapshot URL is provided.`]
+      : sourceFmt.isLiveRollingBoard
+        ? [`- **Edition comparison note:** Figures and caveat above reflect My Quant's captured edition (published \`${publishedIso}\`; knowledge clock \`${knowledgeIso}\`). The ${source.label || 'upstream'} desk URL opens a live rolling board without a static archive.`]
+        : []
+    const correctionPlainLines = corrections.map((correction) => {
+      const fields = array(correction.fields).join(', ')
+      return `Metadata correction recorded: ${formatCorrectionRecordedAt(correction.correctedAt)}${fields ? ` | fields: ${fields}` : ''} | note: ${correction.note}`
+    })
+    const correctionMdLines = corrections.map((correction) => {
+      const fields = array(correction.fields).map((field) => `\`${field}\``).join(', ')
+      return `- **Metadata correction recorded:** ${formatCorrectionRecordedAt(correction.correctedAt)}${fields ? `; fields: ${fields}` : ''}. ${correction.note}`
+    })
+    const noticePlainLines = record.contentNotice
+      ? [`Editorial notice (${record.contentNotice.status}, effective ${formatCommitteeClock(record.contentNotice.effectiveAt)}): ${record.contentNotice.summary}`]
+      : []
+    const noticeMdLines = record.contentNotice
+      ? [`- **Editorial notice (${record.contentNotice.status}):** effective ${formatCommitteeClock(record.contentNotice.effectiveAt)}; ${record.contentNotice.summary}`]
+      : []
+    const mdSourceLabel = sourceFmt.isMutableDatedJson
+      ? `${source.label || 'Source'} latest edition for that date (mutable JSON URL)`
+      : `${source.label || 'Source'} original record${sourceFmt.shortTag}`
+    const lines = [
+      "COMMITTEE NOTE: My Quant Doesn't Speak English",
+      `Headline: ${record.title}`,
+      `Desk: ${source.label || 'Source'} (interpreted, ${copyMode})`,
+      ...(record.keyNumber
+        ? [`Key figure: ${record.keyNumber.value} (${record.keyNumber.label})`]
+        : [`Plain-English reading: ${record.inEnglish}`]),
+      ...(record.analysis?.whatChanged ? [`What changed: ${record.analysis.whatChanged}`] : []),
+      `Captured-edition source published${publishedCorrected ? ' (corrected source clock)' : ''}: ${published}`,
+      `Captured-edition event clock${eventCorrected ? ' (corrected source clock)' : ''}: ${eventClock}`,
+      `Captured-edition knowledge clock${knowledgeCorrected ? ' (corrected source clock)' : ''}: ${knowledgeClock}`,
+      ...correctionPlainLines,
+      ...noticePlainLines,
+      ...editionComparisonPlain,
+      `Evidence status: ${evidence.status || 'Not supplied'}`,
+      `Caveat / boundary: ${record.uncertainty}`,
+      `Original source (${sourceTag}): ${source.url}`,
+      `MyQuant briefing: ${record.url}`,
+      `Source record ID: ${source.id}`,
+      ...(source.fingerprint
+        ? [`Normalized-record digest (SHA-256; selected normalized feed fields only; excludes published/knowledge clocks, this note, and original file): ${source.fingerprint}`]
+        : []),
+    ]
+    const mdLines = [
+      `### ${record.title}`,
+      '',
+      `- **Desk:** ${source.label || 'Source'} (interpreted, ${copyMode})`,
+      ...(record.keyNumber
+        ? [`- **Key figure:** **${record.keyNumber.value}** (${record.keyNumber.label})`]
+        : [`- **Plain-English reading:** ${record.inEnglish}`]),
+      ...(record.analysis?.whatChanged ? [`- **What changed:** ${record.analysis.whatChanged}`] : []),
+      `- **Captured-edition source published${publishedCorrected ? ' (corrected source clock)' : ''}:** ${published}`,
+      `- **Captured-edition event clock${eventCorrected ? ' (corrected source clock)' : ''}:** ${eventClock}`,
+      `- **Captured-edition knowledge clock${knowledgeCorrected ? ' (corrected source clock)' : ''}:** ${knowledgeClock}`,
+      ...correctionMdLines,
+      ...noticeMdLines,
+      ...editionComparisonMd,
+      `- **Evidence status:** ${evidence.status || 'Not supplied'}`,
+      `- **Caveat / boundary:** ${record.uncertainty}`,
+      `- **Original source:** [${mdSourceLabel}](${source.url})${sourceFmt.isLiveRollingBoard ? ' (live rolling board; no static archive)' : ''}`,
+      `- **MyQuant briefing:** [Open briefing](${record.url})`,
+      `- **Source record ID:** \`${source.id}\``,
+      ...(source.fingerprint
+        ? [`- **Normalized-record digest (SHA-256):** \`${source.fingerprint}\` (selected normalized feed fields only; excludes published/knowledge clocks, this note, and original file)`]
+        : []),
+    ]
+    return {
+      plainText: lines.join('\n'),
+      markdown: mdLines.join('\n'),
+      isMutableDatedJson: sourceFmt.isMutableDatedJson,
+      isJsonSource: sourceFmt.isJsonSource,
+      isLiveRollingBoard: sourceFmt.isLiveRollingBoard,
+      sourceShortTag: sourceFmt.shortTag,
+    }
+  }
+
+  const article = record?.article || {}
+  const lane = record?.articleType === 'news_analysis'
+    ? 'MyQuant News Analysis'
+    : article.editorial_class === 'house_investigation' ? 'MyQuant Analysis' : 'House Note'
+  const published = formatCommitteeClock(article.published_at || record?.published)
+  const eventClock = formatCommitteeClock(record?.eventTime)
+  const knowledgeClock = formatCommitteeClock(record?.knowledgeTime)
+  const limitation = Array.isArray(article.limitations) && article.limitations.length
+    ? article.limitations.join(' ')
+    : (record?.limitation || '')
+  const sources = Array.isArray(article.sources) ? article.sources : []
+  const noticePlainLines = record?.contentNotice
+    ? [`Editorial notice (${record.contentNotice.status}, effective ${formatCommitteeClock(record.contentNotice.effectiveAt)}): ${record.contentNotice.summary}`]
+    : []
+  const noticeMdLines = record?.contentNotice
+    ? [`- **Editorial notice (${record.contentNotice.status}):** effective ${formatCommitteeClock(record.contentNotice.effectiveAt)}; ${record.contentNotice.summary}`]
+    : []
+  const lines = [
+    "COMMITTEE NOTE: My Quant Doesn't Speak English",
+    `Headline: ${article.title || record?.title || ''}`,
+    `Desk: MyQuant House Desk (${lane})`,
+    `Summary: ${article.dek || record?.dek || ''}`,
+    ...(article.original_contribution ? [`What this adds: ${article.original_contribution}`] : []),
+    `Published: ${published}`,
+    `Event clock: ${eventClock}`,
+    `Knowledge clock: ${knowledgeClock}`,
+    ...noticePlainLines,
+    `Evidence status: ${article.evidence_status || record?.evidenceStatus || 'EDITORIAL'}`,
+    `Caveat / boundary: ${limitation}`,
+    `MyQuant briefing: ${record?.url || ''}`,
+    ...(sources.length
+      ? ['Primary sources:', ...sources.map((src) => `- ${src.label}${src.release_id ? ` [${src.release_id}]` : ''}: ${src.url}`)]
+      : []),
+  ]
+  const mdLines = [
+    `### ${article.title || record?.title || ''}`,
+    '',
+    `- **Desk:** MyQuant House Desk (${lane})`,
+    `- **Summary:** ${article.dek || record?.dek || ''}`,
+    ...(article.original_contribution ? [`- **What this adds:** ${article.original_contribution}`] : []),
+    `- **Published:** ${published}`,
+    `- **Event clock:** ${eventClock}`,
+    `- **Knowledge clock:** ${knowledgeClock}`,
+    ...noticeMdLines,
+    `- **Evidence status:** ${article.evidence_status || record?.evidenceStatus || 'EDITORIAL'}`,
+    `- **Caveat / boundary:** ${limitation}`,
+    `- **MyQuant briefing:** [Open briefing](${record?.url || ''})`,
+    ...(sources.length
+      ? ['- **Primary sources:**', ...sources.map((src) => `  - [${src.label}](${src.url})${src.release_id ? ` (\`${src.release_id}\`)` : ''}`)]
+      : []),
+  ]
+  return {
+    plainText: lines.join('\n'),
+    markdown: mdLines.join('\n'),
+    isJsonSource: false,
+    isLiveRollingBoard: false,
+    sourceShortTag: '',
+  }
+}

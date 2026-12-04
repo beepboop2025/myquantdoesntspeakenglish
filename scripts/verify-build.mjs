@@ -225,11 +225,32 @@ for (const story of expectedSourceRecords) {
     || !page.includes('INTERPRETED /')
     || !page.includes('What changed')
     || !page.includes('What to check next')
+    || !page.includes('class="committee-note"')
+    || !page.includes('id="committeeNotePlain"')
+    || !page.includes('Captured-edition source published')
+    || !page.includes(story.fingerprint)
+    || !page.includes('excludes published/knowledge clocks')
+    || !page.includes('target="_blank" rel="noopener noreferrer"')
+    || !page.includes('<script src="/assets/app.js" defer></script>')
     || !page.includes('class="story-sequence"')
     || !page.includes(escapeHtml(feedItem._mqdnse.copy.whatChanged))
     || !page.includes(escapeHtml(feedItem._mqdnse.copy.nextCheck))
     || !page.includes(story.limitation.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;'))) {
     throw new Error(`interpretation page lost source provenance or boundary for ${story.id}`)
+  }
+  if (/^https:\/\/liquilens-undertow\.com\/dispatch\/\d{4}-\d{2}-\d{2}\.json(?:[?#]|$)/i.test(story.url)) {
+    if (!page.includes('latest edition for that date; mutable JSON URL') || !page.includes('Edition comparison note:')) {
+      throw new Error(`mutable Undertow date-based JSON page omits latest-for-date disclosure for ${story.id}`)
+    }
+  }
+  if (story.corrections?.length) {
+    const noteMatch = page.match(/<pre class="committee-note__text" id="committeeNotePlain">([\s\S]*?)<\/pre>/)
+    const noteBody = noteMatch?.[1] || ''
+    for (const correction of story.corrections) {
+      if (!noteBody.includes(escapeHtml(correction.correctedAt)) || !noteBody.includes(escapeHtml(correction.note))) {
+        throw new Error(`committee note omits recorded correction metadata for ${story.id}`)
+      }
+    }
   }
   if (story.articleType === 'case_file') {
     if (story.pointInTimeStatus !== 'RECONSTRUCTED_LATER'
@@ -243,9 +264,27 @@ for (const story of expectedSourceRecords) {
 for (const article of houseRecords.filter((record) => record.publication_status === 'PUBLISHED')) {
   const page = await read(join('articles', article.slug, 'index.html'))
   if (!page.includes(escapeHtml(article.original_contribution))
+    || !page.includes('class="committee-note"')
+    || !page.includes('id="committeeNotePlain"')
+    || !page.includes('<script src="/assets/app.js" defer></script>')
+    || page.includes('Normalized-record digest')
     || !article.limitations.every((limitation) => page.includes(escapeHtml(limitation)))
     || !article.sources.every((source) => page.includes(`href="${escapeHtml(source.url)}"`))) {
     throw new Error(`house article lost contribution, boundary, or sources: ${article.slug}`)
+  }
+  if (article.sources.some((source) => /\/news\.release\/(?:cpi|ppi|realer)\.nr0\.htm|\/api\/rates\/secured\/sofr\/last\/\d+\.json/i.test(source.url))) {
+    throw new Error(`house article links to a rolling BLS or NY Fed last-N endpoint instead of a dated archive: ${article.slug}`)
+  }
+  if (article.slug === 'july-inflation-headlines-quiet-internals-split') {
+    for (const archived of [
+      'https://www.bls.gov/news.release/archives/cpi_08122026.htm',
+      'https://www.bls.gov/news.release/archives/ppi_08132026.htm',
+      'https://www.bls.gov/news.release/archives/realer_08122026.htm',
+    ]) {
+      if (!page.includes(archived)) {
+        throw new Error(`July inflation article omits verified archived BLS URL ${archived}`)
+      }
+    }
   }
   if (article.article_type === 'news_analysis') {
     const gateValues = [

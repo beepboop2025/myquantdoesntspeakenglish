@@ -33,20 +33,20 @@
   },
   "sources": [
     {
-      "label": "New York Fed: Secured Overnight Financing Rate",
+      "label": "New York Fed: Secured Overnight Financing Rate (rolling portal; no static daily HTML archive)",
       "url": "https://www.newyorkfed.org/markets/reference-rates/sofr"
     },
     {
-      "label": "New York Fed: machine-readable SOFR observations",
-      "url": "https://markets.newyorkfed.org/api/rates/secured/sofr/last/30.json"
+      "label": "New York Fed: machine-readable SOFR observations (2026-08-11 to 2026-08-12, JSON)",
+      "url": "https://markets.newyorkfed.org/api/rates/secured/sofr/search.json?startDate=2026-08-11&endDate=2026-08-12"
     },
     {
-      "label": "Office of Financial Research: Short-term Funding Monitor",
+      "label": "Office of Financial Research: Short-term Funding Monitor (rolling portal; no static daily HTML archive)",
       "url": "https://www.financialresearch.gov/short-term-funding-monitor/"
     },
     {
-      "label": "Office of Financial Research: DVP outstanding repo-volume series",
-      "url": "https://data.financialresearch.gov/v1/series/full?mnemonic=REPO-DVP_OV_TOT-P"
+      "label": "Office of Financial Research: DVP outstanding repo-volume series (2026-08-10 to 2026-08-11, current-vintage series JSON)",
+      "url": "https://data.financialresearch.gov/v1/series/timeseries?mnemonic=REPO-DVP_OV_TOT-P&start_date=2026-08-10&end_date=2026-08-11"
     }
   ],
   "sections": [

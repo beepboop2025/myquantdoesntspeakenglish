@@ -7,6 +7,7 @@ import {
   applyContentStatus,
   applyReleasePolicy,
   buildAppFeed,
+  buildCommitteeNote,
   buildDeskSummaries,
   buildInterpretation,
   buildProductFeedStatuses,
@@ -683,6 +684,43 @@ function renderHome(stories, cache, consumerCopy, registry) {
 </body></html>`
 }
 
+function renderCommitteeNote(record) {
+  const note = buildCommitteeNote(record)
+  const isInterpreted = record?.lane === 'INTERPRETED'
+  const source = record?.source || {}
+  const reopenLabel = note.isMutableDatedJson
+    ? `Open latest ${source.label || 'source'} edition for date (mutable JSON) ↗`
+    : `Reopen original ${source.label || 'source'}${note.sourceShortTag || ''} ↗`
+  const reopenLink = isInterpreted && source.url
+    ? `<a class="committee-note__reopen" href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(reopenLabel)}</a>`
+    : ''
+  const introText = isInterpreted && source.fingerprint
+    ? 'Copies locally in your browser with zero network calls. Exact figure, captured-edition clocks, any recorded correction, canonical source link, normalized-record digest scope, and boundary stay together.'
+    : 'Copies locally in your browser with zero network calls. Summary, publication clocks, dated primary source links, and editorial boundaries stay together.'
+  const payload = JSON.stringify({
+    plainText: note.plainText,
+    markdown: note.markdown,
+  }).replaceAll('<', '\\u003c')
+  return `<section class="committee-note" id="committee-note" aria-labelledby="committee-note-title">
+      <div class="committee-note__head">
+        <div>
+          <p class="eyebrow">COMMITTEE NOTE / VERIFIABLE CITATION</p>
+          <h2 id="committee-note-title">Take this briefing with its caveat attached.</h2>
+        </div>
+        <p class="committee-note__intro">${escapeHtml(introText)}</p>
+      </div>
+      <div class="committee-note__actions">
+        <button type="button" class="committee-note__btn" data-copy-note="plain">Copy committee note</button>
+        <button type="button" class="committee-note__btn" data-copy-note="markdown">Copy Markdown</button>
+        <button type="button" class="committee-note__btn" data-print-note>Print / save PDF</button>
+        ${reopenLink}
+        <span class="committee-note__status" id="committeeNoteStatus" role="status" aria-live="polite"></span>
+      </div>
+      <pre class="committee-note__text" id="committeeNotePlain">${escapeHtml(note.plainText)}</pre>
+      <script id="committeeNoteData" type="application/json">${payload}</script>
+    </section>`
+}
+
 function renderArticle(story, neighbor = null) {
   const article = story.article
   const lane = story.articleType === 'news_analysis'
@@ -723,16 +761,28 @@ function renderArticle(story, neighbor = null) {
       <aside class="article-boundary"><b>What this adds</b><p>${escapeHtml(article.original_contribution)}</p><b>Boundary</b><p>${escapeHtml(article.limitations.join(' '))}</p></aside>
       ${newsLedger}
       <div class="article-body">${article.sections.map((section) => `<section><h2>${escapeHtml(section.heading)}</h2>${section.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>`).join('')}</div>
-      <aside class="source-box"><p class="eyebrow">OPEN TABS, NOT MYSTERY MEAT</p><h2>Sources</h2><ol>${article.sources.map((source) => `<li><a href="${escapeHtml(source.url)}">${escapeHtml(source.label)} ↗</a>${source.release_id ? `<small>${escapeHtml(source.release_id)} · event record ${escapeHtml(preciseClock(source.event_time))}</small>` : ''}</li>`).join('')}</ol></aside>
+      ${renderCommitteeNote(story)}
+      <aside class="source-box"><p class="eyebrow">OPEN TABS, NOT MYSTERY MEAT</p><h2>Sources</h2><ol>${article.sources.map((source) => `<li><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.label)} ↗</a>${source.release_id ? `<small>${escapeHtml(source.release_id)} · event record ${escapeHtml(preciseClock(source.event_time))}</small>` : ''}</li>`).join('')}</ol></aside>
       ${renderStorySequence(neighbor)}
     </main>
     <footer><p>General market reporting and plain-English explanations—not personalised investment advice or a transaction recommendation. Jokes are not evidence. Evidence is linked.</p><p><a href="/">Back to the wire</a> · <a href="/editorial">Editorial standards</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a></p></footer>
     <script type="application/ld+json">${JSON.stringify(articleSchema).replaceAll('<', '\\u003c')}</script>
+    <script src="/assets/app.js" defer></script>
   </body></html>`
 }
 
 function renderInterpretation(interpretation, neighbor = null) {
   const source = interpretation.source
+  const isMutableDatedJson = /^https:\/\/liquilens-undertow\.com\/dispatch\/\d{4}-\d{2}-\d{2}\.json(?:[?#]|$)/i.test(String(source.url || ''))
+  const isJsonSource = /\.json(?:[?#]|$)/i.test(String(source.url || ''))
+  const isLiveBoard = /^https:\/\/liquilens\.in\/desk\/#/i.test(String(source.url || ''))
+  const sourceFormatTag = isMutableDatedJson ? ' (latest for date, mutable JSON)' : isJsonSource ? ' (JSON)' : isLiveBoard ? ' (live board)' : ''
+  const provenanceLinkLabel = isMutableDatedJson
+    ? `Read latest ${source.label} edition for date (mutable JSON) ↗`
+    : `Read the original ${source.label} record${sourceFormatTag} ↗`
+  const sourceBoxLinkLabel = isMutableDatedJson
+    ? `Open latest ${source.label} edition for date (mutable JSON) ↗`
+    : `Open the canonical specialist record${sourceFormatTag} ↗`
   const copyLabel = interpretation.copyState === 'REVIEWED' ? 'reviewed plain English' : 'source-grounded explanation'
   const displayClock = (value) => Number.isFinite(Date.parse(value)) ? shortDate(value) : 'Not supplied by source'
   const publishedDate = interpretation.publishedAt.slice(0, 10)
@@ -776,7 +826,7 @@ function renderInterpretation(interpretation, neighbor = null) {
       <header><p class="eyebrow">INTERPRETED / ${escapeHtml(source.label)} / ${escapeHtml(copyLabel)}</p><h1>${escapeHtml(interpretation.title)}</h1><p class="article-dek">${escapeHtml(interpretation.inEnglish)}</p><div class="byline"><span>MyQuant translation desk</span><time datetime="${escapeHtml(interpretation.publishedAt)}">Source published ${escapeHtml(shortDate(interpretation.publishedAt))}</time>${eventByline}</div></header>
       ${interpretation.contentNotice ? `<aside class="article-correction"><b>${escapeHtml(interpretation.contentNotice.status)}</b><p>${escapeHtml(interpretation.contentNotice.summary)}</p><time datetime="${escapeHtml(interpretation.contentNotice.effectiveAt)}">Effective ${escapeHtml(shortDate(interpretation.contentNotice.effectiveAt))}</time></aside>` : ''}
       ${interpretation.corrections?.map((correction) => `<aside class="article-correction"><b>SOURCE METADATA CORRECTION</b><p>${escapeHtml(correction.note)}</p><time datetime="${escapeHtml(isoDate(correction.correctedAt))}">Corrected ${escapeHtml(shortDate(correction.correctedAt))}</time></aside>`).join('') || ''}
-      <aside class="interpretation-provenance"><b>This page explains; it does not replace.</b><p>${escapeHtml(source.label)} owns the underlying article and factual claim. MyQuant owns this explanation. Read the original before relying on the detail.</p><a href="${escapeHtml(source.url)}">Read the original ${escapeHtml(source.label)} record ↗</a></aside>
+      <aside class="interpretation-provenance"><b>This page explains; it does not replace.</b><p>${escapeHtml(source.label)} owns the underlying article and factual claim. MyQuant owns this explanation. Read the original before relying on the detail.</p><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(provenanceLinkLabel)}</a></aside>
       <div class="translation-ledger">
         <section><p class="eyebrow">THE SPECIALIST SAYS</p><h2>${escapeHtml(interpretation.quantSays)}</h2><p>${escapeHtml(interpretation.sourceSummary)}</p></section>
         <section><p class="eyebrow">IN PLAIN ENGLISH</p><h2>${escapeHtml(interpretation.inEnglish)}</h2><p>${interpretation.copyState === 'REVIEWED' ? 'This wording has a reviewed consumer-language record.' : 'This fallback stays inside the source summary; the mental model below explains the mechanism without adding a market claim.'}</p></section>
@@ -791,11 +841,13 @@ function renderInterpretation(interpretation, neighbor = null) {
       </div>
       <aside class="mental-model"><p class="eyebrow">MENTAL MODEL / NOT A NEW CLAIM</p><h2>Picture it this way</h2><p>${escapeHtml(interpretation.mentalModel)}</p></aside>
       <aside class="article-boundary interpretation-clocks"><b>Analysis gate</b><p>${escapeHtml(interpretation.analysis.qualityGate)}</p><b>Copy method</b><p>${escapeHtml(interpretation.analysis.copyMethod.replaceAll('_', ' ').toLowerCase())}</p><b>Evidence status</b><p>${escapeHtml(interpretation.evidence.status)}</p><b>Event clock</b><p>${escapeHtml(displayClock(interpretation.evidence.eventTime))}</p><b>Knowledge clock</b><p>${escapeHtml(displayClock(interpretation.evidence.knowledgeTime))}</p><b>What the source adds</b><p>${escapeHtml(interpretation.evidence.contribution)}</p></aside>
-      <aside class="source-box"><p class="eyebrow">ORIGINAL REPORTING</p><h2>${escapeHtml(source.label)}</h2><p>This interpretation preserves source record <code>${escapeHtml(source.id)}</code> and its evidence boundary.</p><p><a href="${escapeHtml(source.url)}">Open the canonical specialist record ↗</a></p></aside>
+      ${renderCommitteeNote(interpretation)}
+      <aside class="source-box"><p class="eyebrow">ORIGINAL REPORTING</p><h2>${escapeHtml(source.label)}</h2><p>This interpretation preserves source record <code>${escapeHtml(source.id)}</code> and its evidence boundary. Normalized-record digest (selected normalized feed fields only; excludes published/knowledge clocks, this note, and original file): <code>${escapeHtml(source.fingerprint)}</code>.</p><p class="source-box__url">Canonical URL: <code>${escapeHtml(source.url)}</code></p><p><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sourceBoxLinkLabel)}</a></p></aside>
       ${renderStorySequence(neighbor)}
     </main>
     <footer><p>Interpreted specialist reporting—not personalised investment advice or a transaction recommendation. The original claim and caveat remain linked.</p><p><a href="/">All articles</a> · <a href="/editorial">Editorial standards</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a></p></footer>
     <script type="application/ld+json">${JSON.stringify(articleSchema).replaceAll('<', '\\u003c')}</script>
+    <script src="/assets/app.js" defer></script>
   </body></html>`
 }
 
