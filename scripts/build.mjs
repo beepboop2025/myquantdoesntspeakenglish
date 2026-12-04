@@ -6,6 +6,7 @@ import {
   SOURCES,
   applyContentStatus,
   applyReleasePolicy,
+  buildAdvertiseMediaCard,
   buildAppFeed,
   buildAtomEntryContent,
   buildCommitteeNote,
@@ -880,13 +881,81 @@ function renderInterpretation(interpretation, neighbor = null) {
 }
 
 function renderAdvertise() {
-  return `<!doctype html><html lang="en"><head>${head({ title: `Advertise — ${BRAND_NAME}`, description: 'Clearly labelled sponsorship around evidence-led finance reporting.', canonical: `${SITE_ORIGIN}/advertise` })}</head><body>
+  const canonical = `${SITE_ORIGIN}/advertise`
+  const card = buildAdvertiseMediaCard()
+  const payload = JSON.stringify({
+    plainText: card.plainText,
+    markdown: card.markdown,
+    inquiryTemplate: card.inquiryTemplate,
+  }).replaceAll('<', '\\u003c')
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${canonical}#webpage`,
+    url: canonical,
+    name: 'Advertise beside the argument. Never inside it.',
+    description: 'Clearly labelled sponsorship around evidence-led finance reporting, with published placement specs, editorial firewall rules, and direct commercial contact.',
+    inLanguage: 'en',
+    isPartOf: { '@type': 'WebSite', '@id': WEBSITE_ID },
+    publisher: { '@type': 'Organization', '@id': ORGANIZATION_ID },
+  }
+  return `<!doctype html><html lang="en"><head>${head({ title: `Advertise: ${BRAND_NAME}`, description: 'Clearly labelled sponsorship around evidence-led finance reporting, with published placement specs and direct commercial contact.', canonical })}</head><body>
     <a class="skip" href="#advertise">Skip to media card</a>${masthead()}
     <main class="advertise-page" id="advertise">
-      <section class="advertise-hero"><p class="eyebrow">BUY ATTENTION. RENT ZERO CONCLUSIONS.</p><h1>Advertise beside the argument.<br><em>Never inside it.</em></h1><p>Reach readers who care about market plumbing, liquidity, and where the caveat went.</p><a class="big-cta" href="mailto:mrinal@liquilens.in?subject=Advertising%20on%20myquantdoesntspeakenglish.com">Ask for the launch media card →</a></section>
-      <section class="ad-principles"><article><span>01</span><h2>Clearly labelled</h2><p>Every paid placement says advertisement. Native camouflage is not a product.</p></article><article><span>02</span><h2>Evidence firewall</h2><p>Sponsors cannot buy a finding, ranking, omission, or friendlier adjective.</p></article><article><span>03</span><h2>Useful audience</h2><p>Finance, treasury, risk, and data readers who value source links, boundaries, and finite briefings.</p></article></section>
-      <section class="placements"><p class="eyebrow">LAUNCH INVENTORY</p><h2>Two placements. Both visible. Neither sticky.</h2><div><article><b>A / THE INTERMISSION</b><p>Wide placement between the lead package and evidence wire.</p><span>Desktop 1200×180 · mobile 680×240</span></article><article><b>B / THE LAST WORD</b><p>End-of-wire placement before the product family routes.</p><span>Desktop 600×300 · mobile 680×300</span></article></div></section>
-    </main><footer><p>No investment solicitation, illegal products, deceptive returns, or unlabeled advertorial.</p><p><a href="/">Back to the wire</a> · <a href="/privacy">Privacy</a> · <a href="/support">Support</a></p></footer>
+      <section class="advertise-hero">
+        <p class="eyebrow">BUY ATTENTION. RENT ZERO CONCLUSIONS.</p>
+        <h1>Advertise beside the argument.<br><em>Never inside it.</em></h1>
+        <p>Reach readers who care about market plumbing, liquidity, and where the caveat went.</p>
+        <div class="advertise-contact" aria-labelledby="advertise-contact-title">
+          <p class="advertise-contact__label" id="advertise-contact-title">Direct commercial contact: <code id="advertiseEmail">${escapeHtml(card.commercialEmail)}</code></p>
+          <div class="advertise-contact__actions">
+            <a class="big-cta" href="${escapeHtml(card.mailtoHref)}">Email ${escapeHtml(card.commercialEmail)} →</a>
+            <button type="button" class="advertise-btn" data-copy-url="${escapeHtml(card.commercialEmail)}" data-copy-label="commercial email">Copy email address</button>
+            <a class="advertise-btn advertise-btn--ghost" href="#media-card">Forwardable media card ↓</a>
+            <span class="advertise-status" data-copy-status role="status" aria-live="polite"></span>
+          </div>
+          <p class="advertise-contact__note">Using corporate webmail or no default mail client? Copy <code>${escapeHtml(card.commercialEmail)}</code> directly or use the forwardable media card and inquiry template below. No forms, cookies, or lead trackers.</p>
+        </div>
+      </section>
+      <section class="ad-principles">
+        <article><span>01</span><h2>Clearly labelled</h2><p>Every paid placement says advertisement. Native camouflage is not a product.</p></article>
+        <article><span>02</span><h2>Evidence firewall</h2><p>Sponsors cannot buy a finding, ranking, omission, source choice, or friendlier adjective.</p></article>
+        <article><span>03</span><h2>Useful audience</h2><p>Finance, treasury, risk, and data readers who value source links, boundaries, and finite briefings.</p></article>
+      </section>
+      <section class="placements" id="placements" aria-labelledby="placements-title">
+        <p class="eyebrow">LAUNCH INVENTORY</p>
+        <h2 id="placements-title">Two placements. Both visible. Neither sticky.</h2>
+        <div>
+          ${card.placements.map((placement) => `<article><b>${escapeHtml(placement.code)}</b><p>${escapeHtml(placement.location)}</p><span>${escapeHtml(placement.displayDimensions)}</span><p class="placements__policy">${escapeHtml(placement.delivery)}</p></article>`).join('')}
+        </div>
+      </section>
+      <section class="media-card" id="media-card" aria-labelledby="media-card-title">
+        <div class="media-card__head">
+          <div>
+            <p class="eyebrow">FORWARDABLE MEDIA CARD / NO TRACKERS</p>
+            <h2 id="media-card-title">Forward the specs internally without a sales deck.</h2>
+          </div>
+          <p class="media-card__intro">Copies locally in your browser with zero network calls. Includes the two published placements, sponsorship firewall rules, privacy boundary, and direct email contact. No rate sheet, audience counts, bookings, or guarantees are invented here.</p>
+        </div>
+        <div class="media-card__actions">
+          <button type="button" class="media-card__btn" data-copy-media-card="plain">Copy media card</button>
+          <button type="button" class="media-card__btn" data-copy-media-card="markdown">Copy Markdown</button>
+          <button type="button" class="media-card__btn" data-copy-media-card="inquiry">Copy webmail inquiry draft</button>
+          <button type="button" class="media-card__btn media-card__btn--accent" data-copy-url="${escapeHtml(card.commercialEmail)}" data-copy-label="commercial email">Copy ${escapeHtml(card.commercialEmail)}</button>
+          <button type="button" class="media-card__btn" data-print-media-card>Print / save PDF</button>
+          <span class="media-card__status" id="mediaCardStatus" data-copy-status role="status" aria-live="polite"></span>
+        </div>
+        <pre class="media-card__text" id="mediaCardPlain">${escapeHtml(card.plainText)}</pre>
+        <details class="media-card__inquiry" id="mediaCardInquiryDetails">
+          <summary>View ready-to-paste webmail inquiry template</summary>
+          <pre class="media-card__text media-card__text--inquiry" id="mediaCardInquiry">${escapeHtml(card.inquiryTemplate)}</pre>
+        </details>
+        <script id="mediaCardData" type="application/json">${payload}</script>
+      </section>
+    </main>
+    <footer><p>No investment solicitation, illegal products, deceptive returns, or unlabeled advertorial.</p><p><a href="/">Back to the wire</a> · <a href="/editorial">Editorial standards</a> · <a href="/coverage">Coverage</a> · <a href="/privacy">Privacy</a> · <a href="/support">Support</a></p></footer>
+    <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>
+    <script src="/assets/app.js" defer></script>
   </body></html>`
 }
 

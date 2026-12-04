@@ -1854,3 +1854,119 @@ export function buildAtomEntryContent(story, interpretation = null) {
   ].filter(Boolean)
   return lines.join('\n\n')
 }
+
+export const ADVERTISE_COMMERCIAL_EMAIL = 'mrinal@liquilens.in'
+
+/**
+ * Build deterministic forwardable plain-text and Markdown media cards plus a
+ * webmail-ready inquiry template for /advertise using only already-published
+ * placements, editorial firewall rules, and privacy boundaries. Never invents
+ * rates, audience counts, booking promises, guarantees, or sponsor names.
+ */
+export function buildAdvertiseMediaCard() {
+  const commercialEmail = ADVERTISE_COMMERCIAL_EMAIL
+  const defaultSubject = 'Sponsorship inquiry: myquantdoesntspeakenglish.com'
+  const placements = [
+    {
+      code: 'A / THE INTERMISSION',
+      location: 'Wide placement between the lead package and evidence wire.',
+      dimensions: 'Desktop 1200x180 | mobile 680x240',
+      displayDimensions: 'Desktop 1200×180 · mobile 680×240',
+      delivery: 'Static placement, not sticky. Visibly labelled advertisement. Zero third-party scripts, cookies, or tracking pixels.',
+    },
+    {
+      code: 'B / THE LAST WORD',
+      location: 'End-of-wire placement before the product family routes.',
+      dimensions: 'Desktop 600x300 | mobile 680x300',
+      displayDimensions: 'Desktop 600×300 · mobile 680×300',
+      delivery: 'Static placement, not sticky. Visibly labelled advertisement. Zero third-party scripts, cookies, or tracking pixels.',
+    },
+  ]
+
+  const inquiryTemplate = [
+    `To: ${commercialEmail}`,
+    `Subject: ${defaultSubject}`,
+    '',
+    'Organization and product:',
+    'Preferred placement (A: The Intermission / B: The Last Word / Either):',
+    'Proposed dates or launch window:',
+    'Destination URL:',
+    'Brief summary of offer (confirming no investment solicitation, deceptive returns, or unlabeled advertorial):',
+  ].join('\n')
+
+  const mailtoBody = [
+    'Organization and product:',
+    'Preferred placement (A: The Intermission / B: The Last Word / Either):',
+    'Proposed dates or launch window:',
+    'Destination URL:',
+    'Brief summary of offer:',
+  ].join('\n')
+  const mailtoHref = `mailto:${commercialEmail}?subject=${encodeURIComponent(defaultSubject)}&body=${encodeURIComponent(mailtoBody)}`
+
+  const plainText = [
+    "MEDIA CARD: My Quant Doesn't Speak English",
+    `Canonical URL: ${SITE_ORIGIN}/advertise`,
+    `Publication home: ${SITE_ORIGIN}/`,
+    '',
+    'EDITORIAL CONTEXT (PUBLISHED SCOPE)',
+    'Plain-English interpretations of three direct specialist evidence desks (Seiche for US dollar funding, LiquiLens for institution-level public records, and Undertow for market liquidity and exits) plus independently sourced house analysis (MyQuant Analysis), with source links, clocks, and boundaries attached.',
+    `Coverage ledger: ${SITE_ORIGIN}/coverage`,
+    `Editorial standards: ${SITE_ORIGIN}/editorial`,
+    '',
+    'LAUNCH INVENTORY (TWO STATIC PLACEMENTS)',
+    `- ${placements[0].code}: ${placements[0].location} Specs: ${placements[0].dimensions}. ${placements[0].delivery}`,
+    `- ${placements[1].code}: ${placements[1].location} Specs: ${placements[1].dimensions}. ${placements[1].delivery}`,
+    '',
+    'SPONSORSHIP FIREWALL AND EXCLUSIONS (PUBLISHED POLICY)',
+    '- Clearly labelled: Every paid placement is visibly labelled advertisement; native camouflage and unlabeled advertorial are excluded.',
+    '- Evidence firewall: A sponsor cannot buy a finding, ranking, omission, source choice, or softened limitation.',
+    '- Excluded categories: No investment solicitation, illegal products, deceptive returns ("guaranteed alpha"), or unlabeled advertorial.',
+    '- Disclosures: Material interests and relationships relevant to a story must be checked and disclosed under applicable launch-territory policy.',
+    '',
+    'PRIVACY AND MEASUREMENT BOUNDARY',
+    `- Zero cookies, zero client-side analytics, zero third-party ad tags or tracking pixels (CSP connect-src 'none'). See ${SITE_ORIGIN}/privacy.`,
+    '- No public rate sheet, audience counts, impression forecasts, self-serve booking, or performance guarantees are published on this card. Current launch availability and terms are confirmed directly by email.',
+    '',
+    'DIRECT COMMERCIAL CONTACT',
+    `Email: ${commercialEmail}`,
+    `Suggested subject: ${defaultSubject}`,
+    'Include in your inquiry: organization/product, preferred placement (A or B), proposed window, destination URL, and a short description of the offer.',
+  ].join('\n')
+
+  const markdown = [
+    "### Media Card: My Quant Doesn't Speak English",
+    '',
+    `- **Media card URL:** ${SITE_ORIGIN}/advertise`,
+    `- **Publication home:** ${SITE_ORIGIN}/`,
+    `- **Editorial scope:** Plain-English interpretations of Seiche (US dollar funding), LiquiLens (institution-level public records), and Undertow (market liquidity and exits), plus MyQuant Analysis. See [Coverage](${SITE_ORIGIN}/coverage) and [Editorial standards](${SITE_ORIGIN}/editorial).`,
+    '',
+    '#### Launch inventory (two static placements)',
+    `- **${placements[0].code}:** ${placements[0].location} Specs: \`${placements[0].dimensions}\`. ${placements[0].delivery}`,
+    `- **${placements[1].code}:** ${placements[1].location} Specs: \`${placements[1].dimensions}\`. ${placements[1].delivery}`,
+    '',
+    '#### Sponsorship firewall and exclusions',
+    '- **Clearly labelled:** Every paid placement says advertisement; no native camouflage or unlabeled advertorial.',
+    '- **Evidence firewall:** Sponsors cannot buy a finding, ranking, omission, source choice, or softened limitation.',
+    '- **Excluded categories:** No investment solicitation, illegal products, deceptive returns ("guaranteed alpha"), or unlabeled advertorial.',
+    '- **Material interests:** Relevant relationships must be checked and disclosed under launch-territory policy.',
+    '',
+    '#### Privacy and measurement boundary',
+    `- Zero cookies, zero client-side analytics, zero third-party ad tags or pixels (\`connect-src 'none'\`). See [Privacy](${SITE_ORIGIN}/privacy).`,
+    '- No published rate sheet, audience counts, self-serve booking, or performance guarantees; availability and terms are confirmed directly by email.',
+    '',
+    '#### Direct commercial contact',
+    `- **Email:** \`${commercialEmail}\``,
+    `- **Suggested subject:** \`${defaultSubject}\``,
+    '- **Include:** organization/product, placement A or B, proposed window, destination URL, and offer summary.',
+  ].join('\n')
+
+  return {
+    commercialEmail,
+    defaultSubject,
+    mailtoHref,
+    placements,
+    plainText,
+    markdown,
+    inquiryTemplate,
+  }
+}

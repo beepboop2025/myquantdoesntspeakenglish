@@ -20,6 +20,7 @@ const requiredPages = [
   'index.html',
   'coverage/index.html',
   'follow/index.html',
+  'advertise/index.html',
   'privacy/index.html',
   'support/index.html',
   'editorial/index.html',
@@ -52,6 +53,7 @@ const publicText = pages.join('\n').toLowerCase()
 const homepage = pages[0]
 const coveragePage = pages[requiredPages.indexOf('coverage/index.html')]
 const followPage = pages[requiredPages.indexOf('follow/index.html')]
+const advertisePage = pages[requiredPages.indexOf('advertise/index.html')]
 const correctionsPage = pages[requiredPages.indexOf('corrections/index.html')]
 
 if (!/<meta name="google-site-verification" content="[A-Za-z0-9_-]+">/.test(homepage)) {
@@ -88,6 +90,26 @@ for (const required of [
 }
 if ((followPage.match(/rel="noopener noreferrer"/g) || []).length !== 6) {
   throw new Error('follow hub external delivery links are not consistently isolated')
+}
+for (const required of [
+  '<code id="advertiseEmail">mrinal@liquilens.in</code>',
+  'data-copy-url="mrinal@liquilens.in"',
+  'A / THE INTERMISSION',
+  'Desktop 1200×180 · mobile 680×240',
+  'B / THE LAST WORD',
+  'Desktop 600×300 · mobile 680×300',
+  'id="mediaCardPlain"',
+  'id="mediaCardInquiry"',
+  'data-copy-media-card="plain"',
+  'data-copy-media-card="markdown"',
+  'data-copy-media-card="inquiry"',
+  'data-print-media-card',
+  '<script src="/assets/app.js" defer></script>',
+]) {
+  if (!advertisePage.includes(required)) throw new Error(`advertise media card omits ${required}`)
+}
+if (/(?:\$\d|\bCPM\b|\bUSD\b|monthly readers|pageviews|calendly|book a call)/i.test(advertisePage)) {
+  throw new Error('advertise page introduced unverified rate, audience count, or booking copy')
 }
 
 const appliesToSite = (entry) => Array.isArray(entry?.channels)

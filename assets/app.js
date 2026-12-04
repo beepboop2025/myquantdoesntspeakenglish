@@ -70,6 +70,68 @@
     })
   }
 
+  function selectElementText(node) {
+    if (!node || typeof window.getSelection !== 'function' || typeof document.createRange !== 'function') return
+    try {
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      const selection = window.getSelection()
+      if (selection) {
+        selection.removeAllRanges()
+        selection.addRange(range)
+      }
+    } catch {
+      // Selection fallback is best-effort only.
+    }
+  }
+
+  function initMediaCard() {
+    const cardSection = document.getElementById('media-card')
+    if (!cardSection) return
+    let payload = null
+    try {
+      payload = JSON.parse(document.getElementById('mediaCardData')?.textContent || 'null')
+    } catch {
+      payload = null
+    }
+    const plainNode = document.getElementById('mediaCardPlain')
+    const inquiryNode = document.getElementById('mediaCardInquiry')
+    const inquiryDetails = document.getElementById('mediaCardInquiryDetails')
+    const statusNode = document.getElementById('mediaCardStatus')
+
+    function setCardStatus(message) {
+      if (statusNode) statusNode.textContent = message
+    }
+
+    Array.from(cardSection.querySelectorAll('[data-copy-media-card]')).forEach(function (button) {
+      button.addEventListener('click', function () {
+        const mode = button.dataset.copyMediaCard
+        const key = mode === 'markdown' ? 'markdown' : mode === 'inquiry' ? 'inquiryTemplate' : 'plainText'
+        const label = mode === 'markdown' ? 'Markdown media card' : mode === 'inquiry' ? 'webmail inquiry draft' : 'media card'
+        const fallbackNode = mode === 'inquiry' ? inquiryNode : plainNode
+        const text = (payload && typeof payload[key] === 'string' && payload[key]) || fallbackNode?.textContent || ''
+        if (!text) return
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () {
+            setCardStatus('Copied ' + label + ' locally (zero network calls).')
+          }, function () {
+            if (mode === 'inquiry' && inquiryDetails) inquiryDetails.open = true
+            selectElementText(fallbackNode)
+            setCardStatus('Clipboard blocked; selected the ' + label + ' below for manual copy.')
+          })
+        } else {
+          if (mode === 'inquiry' && inquiryDetails) inquiryDetails.open = true
+          selectElementText(fallbackNode)
+          setCardStatus('Clipboard unavailable; selected the ' + label + ' below for manual copy.')
+        }
+      })
+    })
+
+    cardSection.querySelector('[data-print-media-card]')?.addEventListener('click', function () {
+      if (typeof window.print === 'function') window.print()
+    })
+  }
+
   function initCopyUrlButtons() {
     Array.from(document.querySelectorAll('[data-copy-url]')).forEach(function (button) {
       button.addEventListener('click', function () {
@@ -81,16 +143,17 @@
           navigator.clipboard.writeText(url).then(function () {
             if (statusNode) statusNode.textContent = 'Copied ' + label + ': ' + url
           }, function () {
-            if (statusNode) statusNode.textContent = label + ': ' + url
+            if (statusNode) statusNode.textContent = 'Copy manually (' + label + '): ' + url
           })
         } else if (statusNode) {
-          statusNode.textContent = label + ': ' + url
+          statusNode.textContent = 'Copy manually (' + label + '): ' + url
         }
       })
     })
   }
 
   initCommitteeNote()
+  initMediaCard()
   initCopyUrlButtons()
 
   const wire = document.getElementById('wire')
