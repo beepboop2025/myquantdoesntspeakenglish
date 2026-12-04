@@ -7,6 +7,7 @@ import {
   publicStoryUrl,
   reviewedConsumerCopy,
   storySlug,
+  storyUpdatedIso,
   validAppCopyDocument,
 } from './lib.mjs'
 
@@ -51,6 +52,7 @@ const publicText = pages.join('\n').toLowerCase()
 const homepage = pages[0]
 const coveragePage = pages[requiredPages.indexOf('coverage/index.html')]
 const followPage = pages[requiredPages.indexOf('follow/index.html')]
+const correctionsPage = pages[requiredPages.indexOf('corrections/index.html')]
 
 if (!/<meta name="google-site-verification" content="[A-Za-z0-9_-]+">/.test(homepage)) {
   throw new Error('homepage is missing Google Search Console ownership verification')
@@ -278,9 +280,20 @@ for (const story of expectedSourceRecords) {
   if (story.corrections?.length) {
     const noteMatch = page.match(/<pre class="committee-note__text" id="committeeNotePlain">([\s\S]*?)<\/pre>/)
     const noteBody = noteMatch?.[1] || ''
+    const expectedUpdated = storyUpdatedIso(story)
+    const ldMatch = page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)
+    const ldJson = ldMatch ? JSON.parse(ldMatch[1]) : null
+    if (ldJson?.dateModified !== expectedUpdated) {
+      throw new Error(`interpretation JSON-LD dateModified (${ldJson?.dateModified}) disagrees with correction clock (${expectedUpdated}) for ${story.id}`)
+    }
     for (const correction of story.corrections) {
       if (!noteBody.includes(escapeHtml(correction.correctedAt)) || !noteBody.includes(escapeHtml(correction.note))) {
         throw new Error(`committee note omits recorded correction metadata for ${story.id}`)
+      }
+      if (!correctionsPage.includes(escapeHtml(story.id))
+        || !correctionsPage.includes(escapeHtml(correction.correctedAt))
+        || !correctionsPage.includes(escapeHtml(correction.note))) {
+        throw new Error(`corrections ledger omits source-recorded correction for ${story.id}`)
       }
     }
   }
@@ -307,6 +320,12 @@ for (const article of houseRecords.filter((record) => record.publication_status 
     || !article.limitations.every((limitation) => page.includes(escapeHtml(limitation)))
     || !article.sources.every((source) => page.includes(`href="${escapeHtml(source.url)}"`))) {
     throw new Error(`house article lost contribution, boundary, or sources: ${article.slug}`)
+  }
+  const ldMatch = page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)
+  const ldJson = ldMatch ? JSON.parse(ldMatch[1]) : null
+  if (!Array.isArray(ldJson?.citation)
+    || !article.sources.every((source) => ldJson.citation.includes(source.url))) {
+    throw new Error(`house article JSON-LD omits verified primary citation URLs: ${article.slug}`)
   }
   if (article.sources.some((source) => /\/news\.release\/(?:cpi|ppi|realer)\.nr0\.htm|\/api\/rates\/secured\/sofr\/last\/\d+\.json/i.test(source.url))) {
     throw new Error(`house article links to a rolling BLS or NY Fed last-N endpoint instead of a dated archive: ${article.slug}`)
@@ -341,6 +360,13 @@ for (const article of houseRecords.filter((record) => record.publication_status 
 const sitemap = await read('sitemap.xml')
 if (expectedSourceRecords.some((story) => !sitemap.includes(publicStoryUrl(story)))) {
   throw new Error('sitemap omits a specialist interpretation page')
+}
+for (const story of expectedSourceRecords.filter((record) => record.corrections?.length)) {
+  const expectedLastmod = storyUpdatedIso(story).slice(0, 10)
+  const expectedEntry = `<loc>${publicStoryUrl(story)}</loc><lastmod>${expectedLastmod}</lastmod>`
+  if (!sitemap.includes(expectedEntry)) {
+    throw new Error(`sitemap lastmod disagrees with correction clock for ${story.id}`)
+  }
 }
 const htmlNames = (await readdir(dist, { recursive: true }))
   .filter((name) => name === 'index.html' || name.endsWith('/index.html'))

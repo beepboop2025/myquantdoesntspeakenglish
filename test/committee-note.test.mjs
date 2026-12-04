@@ -5,8 +5,10 @@ import vm from 'node:vm'
 import {
   buildCommitteeNote,
   buildInterpretation,
+  collectSourceCorrections,
   normalizeHouseArticle,
   normalizePayload,
+  storyUpdatedIso,
 } from '../scripts/lib.mjs'
 
 const fp = (ch) => ch.repeat(64)
@@ -260,4 +262,45 @@ test('assets/app.js copies plain and Markdown committee notes on briefing pages 
   printBtn.click()
   assert.equal(printCalls, 1)
   assert.equal(replaceStateCalls, 0)
+})
+
+test('collectSourceCorrections and storyUpdatedIso keep /corrections, JSON-LD, and sitemap aligned on corrected records', () => {
+  const correctedStory = {
+    id: 'seiche:investigation:the-282-billion-settlement-test',
+    product: 'seiche',
+    title: 'The $282 billion day hiding inside a calm money market',
+    dek: 'SOFR is below IORB while a large Treasury settlement lands on August 18.',
+    url: 'https://seiche.info/investigations/the-282-billion-settlement-test/',
+    beat: 'funding-plumbing',
+    editorialClass: 'investigation',
+    articleType: 'investigation',
+    publicationStatus: 'PUBLISHED',
+    published: '2026-08-12T16:04:29+05:30',
+    eventTime: '2026-08-12T08:20:00Z',
+    knowledgeTime: '2026-08-12T08:20:00Z',
+    evidenceStatus: 'POINT_IN_TIME_REVIEWED_ANALYSIS',
+    contribution: 'dated_forward_test',
+    limitation: 'Derived estimate.',
+    fingerprint: fp('c'),
+    corrections: [{
+      correctedAt: '2026-08-14T00:58:39+05:30',
+      fields: ['published_at', 'modified_at', 'clocks.knowledge_time'],
+      note: 'The clocks were corrected; the analysis and figures were unchanged.',
+    }],
+  }
+  const interp = buildInterpretation(correctedStory)
+  assert.equal(storyUpdatedIso(correctedStory), '2026-08-13T19:28:39.000Z')
+  assert.equal(storyUpdatedIso(interp), '2026-08-13T19:28:39.000Z')
+
+  const entries = collectSourceCorrections([
+    correctedStory,
+    { ...correctedStory, id: 'seiche:draft', publicationStatus: 'DRAFT' },
+    { ...correctedStory, id: 'seiche:uncorrected', corrections: [] },
+  ])
+  assert.equal(entries.length, 1)
+  assert.equal(entries[0].id, 'seiche:investigation:the-282-billion-settlement-test')
+  assert.equal(entries[0].correctedAt, '2026-08-14T00:58:39+05:30')
+  assert.equal(entries[0].correctedAtUtc, '2026-08-13T19:28:39.000Z')
+  assert.equal(entries[0].briefingUrl, 'https://myquantdoesntspeakenglish.com/interpreted/seiche-investigation-the-282-billion-settlement-test')
+  assert.deepEqual(entries[0].fields, ['published_at', 'modified_at', 'clocks.knowledge_time'])
 })

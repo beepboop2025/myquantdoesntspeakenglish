@@ -1756,7 +1756,9 @@ export function buildCommitteeNote(record) {
 export function storyUpdatedIso(story) {
   const candidates = [
     story?.published,
+    story?.publishedAt,
     story?.knowledgeTime,
+    story?.evidence?.knowledgeTime,
     story?.contentNotice?.effectiveAt,
     ...array(story?.corrections).map((entry) => entry?.correctedAt),
   ]
@@ -1764,6 +1766,40 @@ export function storyUpdatedIso(story) {
     .filter((ms) => Number.isFinite(ms))
   if (!candidates.length) return new Date(0).toISOString()
   return new Date(Math.max(...candidates)).toISOString()
+}
+
+/**
+ * Collect upstream source-recorded metadata corrections across published
+ * stories so /corrections reflects every recorded correction in the live
+ * edition alongside MyQuant editorial channel notices.
+ */
+export function collectSourceCorrections(stories) {
+  const records = []
+  for (const story of array(stories)) {
+    if (!story?.id || story.publicationStatus !== 'PUBLISHED' || !array(story.corrections).length) {
+      continue
+    }
+    const briefingUrl = publicStoryUrl(story)
+    for (const correction of story.corrections) {
+      const parsed = Date.parse(correction?.correctedAt)
+      if (!Number.isFinite(parsed) || !correction?.note) continue
+      records.push({
+        id: story.id,
+        title: story.title,
+        product: story.product,
+        deskLabel: productLabel(story.product),
+        briefingUrl,
+        sourceUrl: story.url,
+        correctedAt: correction.correctedAt,
+        correctedAtUtc: new Date(parsed).toISOString(),
+        correctedAtLabel: formatCorrectionRecordedAt(correction.correctedAt),
+        fields: array(correction.fields).filter(Boolean),
+        note: correction.note,
+      })
+    }
+  }
+  return records.sort((a, b) => Date.parse(b.correctedAtUtc) - Date.parse(a.correctedAtUtc)
+    || String(a.id).localeCompare(String(b.id)))
 }
 
 /**
