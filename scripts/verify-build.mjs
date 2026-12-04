@@ -180,6 +180,17 @@ for (const item of webFeed.items) {
       || /^evidence[- ]backed desk finding\.?$/i.test(copy.whyItMatters))) {
     throw new Error(`interpreted web feed item failed its analysis-quality contract: ${item.id}`)
   }
+  if (copy.keyNumber
+    && (/\d\s+[a-z]$/i.test(copy.keyNumber.value)
+      || /\d\.$/.test(copy.keyNumber.label)
+      || /^(?:19|20)\d\d$/.test(copy.keyNumber.value))) {
+    throw new Error(`web feed item has a truncated or non-metric keyNumber: ${item.id} (${copy.keyNumber.value} | ${copy.keyNumber.label})`)
+  }
+  if (extension.product === 'liquilens-undertow'
+    && ['within_tier_score_delta', 'published_measure_delta', 'cross_market_tier_change', 'funding_regime_change'].includes(evidence.contribution)
+    && /does not publish a like-for-like prior observation/i.test(copy.whatChanged)) {
+    throw new Error(`Undertow delta dispatch fell back to cross-sectional snapshot wording: ${item.id}`)
+  }
 }
 if ((homepage.match(/data-story(?:\s|>)/g) || []).length !== expectedWebIds.length) {
   throw new Error('homepage does not render every website archive record')
