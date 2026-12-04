@@ -16,9 +16,9 @@
     "This is an editorial operating note, not a market finding or investment advice."
   ],
   "sources": [
-    { "label": "Current public JSON feed", "url": "https://myquantdoesntspeakenglish.com/feed.json" },
-    { "label": "App privacy note", "url": "https://myquantdoesntspeakenglish.com/privacy/" },
-    { "label": "App support and service boundary", "url": "https://myquantdoesntspeakenglish.com/support/" }
+    { "label": "Current public JSON feed (rolling live feed)", "url": "https://myquantdoesntspeakenglish.com/feed.json" },
+    { "label": "App privacy note", "url": "https://myquantdoesntspeakenglish.com/privacy" },
+    { "label": "App support and service boundary", "url": "https://myquantdoesntspeakenglish.com/support" }
   ],
   "sections": [
     {
