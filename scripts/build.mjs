@@ -15,6 +15,7 @@ import {
   buildSignalPulse,
   buildStoryNeighbors,
   chooseLead,
+  collectSourceCorrections,
   describeSourceFormat,
   mergeChannelFeeds,
   normalizeHouseArticle,
@@ -770,11 +771,13 @@ function renderArticle(story, neighbor = null) {
     : ''
   const articleSchema = {
     '@context': 'https://schema.org', '@type': 'Article', headline: article.title,
-    description: article.dek, datePublished: isoDate(article.published_at), dateModified: isoDate(article.published_at),
+    description: article.dek, datePublished: isoDate(article.published_at), dateModified: storyUpdatedIso(story),
     author: { '@type': 'Organization', name: article.author },
     publisher: { '@type': 'Organization', '@id': ORGANIZATION_ID, name: BRAND_NAME, url: `${SITE_ORIGIN}/` },
     isPartOf: { '@type': 'WebSite', '@id': WEBSITE_ID },
-    mainEntityOfPage: story.url, isAccessibleForFree: true,
+    mainEntityOfPage: story.url,
+    ...(article.sources?.length ? { citation: article.sources.map((source) => source.url) } : {}),
+    isAccessibleForFree: true,
   }
   return `<!doctype html><html lang="en"><head>${head({ title: `${article.title} — ${BRAND_NAME}`, description: article.dek, canonical: story.url, type: 'article' })}</head><body>
     <a class="skip" href="#article">Skip to article</a>${masthead()}
@@ -821,7 +824,7 @@ function renderInterpretation(interpretation, neighbor = null) {
     headline: interpretation.title,
     description: interpretation.inEnglish,
     datePublished: interpretation.publishedAt,
-    dateModified: interpretation.publishedAt,
+    dateModified: storyUpdatedIso(interpretation),
     author: { '@type': 'Organization', name: 'MyQuant translation desk', url: `${SITE_ORIGIN}/` },
     publisher: { '@type': 'Organization', '@id': ORGANIZATION_ID, name: BRAND_NAME, url: `${SITE_ORIGIN}/` },
     isPartOf: { '@type': 'WebSite', '@id': WEBSITE_ID },
@@ -1093,22 +1096,31 @@ function renderEditorial() {
   })
 }
 
-function renderCorrections(notices) {
+function renderCorrections(notices, stories = []) {
   const noticeParagraphs = notices.length
     ? notices.map((notice) => `<strong>${escapeHtml(notice.status)}</strong> · ${escapeHtml(notice.id)} · <time datetime="${escapeHtml(notice.effectiveAt)}">${escapeHtml(shortDate(notice.effectiveAt))}</time><br>${escapeHtml(notice.summary)}${notice.replacementUrl ? ` <a href="${escapeHtml(notice.replacementUrl)}">Replacement record ↗</a>` : ''}`)
-    : ['No public correction, retraction, or supersession notices are recorded in the current edition.']
+    : ['No MyQuant editorial retractions, supersessions, or channel notices are recorded in the current edition.']
+  const sourceCorrections = collectSourceCorrections(stories)
+  const sourceCorrectionParagraphs = sourceCorrections.length
+    ? sourceCorrections.map((entry) => {
+        const fields = entry.fields.length ? ` · fields: <code>${escapeHtml(entry.fields.join(', '))}</code>` : ''
+        const briefingPath = new URL(entry.briefingUrl).pathname
+        return `<strong>SOURCE METADATA CORRECTION</strong> · ${escapeHtml(entry.deskLabel)} · <code>${escapeHtml(entry.id)}</code> · recorded <time datetime="${escapeHtml(entry.correctedAtUtc)}">${escapeHtml(entry.correctedAtLabel)}</time>${fields}<br>${escapeHtml(entry.note)} <a href="${escapeHtml(briefingPath)}">Open MyQuant briefing →</a> · <a href="${escapeHtml(entry.sourceUrl)}" target="_blank" rel="noopener noreferrer">Original source record ↗</a>`
+      })
+    : ['No upstream source-recorded metadata corrections are present in the current edition.']
   return renderInfoPage({
     slug: 'corrections',
     eyebrow: 'CORRECTIONS / VERSIONED AND VISIBLE',
     title: 'Fix the record, not just the vibe.',
-    dek: 'Material errors receive a visible correction, retraction, or supersession notice that also travels to connected app clients.',
+    dek: 'Editorial notices and source-recorded metadata corrections remain visible in this ledger, on individual briefings, in committee notes, and in the public feeds.',
     sections: [
-      { heading: 'Current notices', paragraphs: noticeParagraphs },
+      { heading: 'Editorial channel notices', paragraphs: noticeParagraphs },
+      { heading: 'Source-recorded metadata corrections', paragraphs: sourceCorrectionParagraphs },
       { heading: 'What each label means', paragraphs: [
-        '<strong>Corrected</strong> means the story remains available with a material change explained. <strong>Retracted</strong> means the central claim or publication basis is no longer supportable and normal distribution stops. <strong>Superseded</strong> means a replacement record should be used.',
+        '<strong>Corrected</strong> means the story remains available with a material change explained. <strong>Source metadata correction</strong> means the upstream specialist recorded a timestamp or metadata fix while keeping the underlying analysis attached. <strong>Retracted</strong> means the central claim or publication basis is no longer supportable and normal distribution stops. <strong>Superseded</strong> means a replacement record should be used.',
       ] },
       { heading: 'Offline limitation', paragraphs: [
-        'A connected app receives the notice contract and reconciles saved snapshots. A device that stays offline cannot receive a later correction or retraction; reconnect and refresh before relying on a saved copy.',
+        'A connected feed or app client receives updated timestamps and correction records on refresh. A device that stays offline cannot receive a later correction or retraction; reconnect and refresh before relying on a saved copy.',
       ] },
       { heading: 'Request a review', paragraphs: [
         'Email <a href="mailto:mrinal@liquilens.in?subject=my%20quant%20correction%20request">mrinal@liquilens.in</a> with the exact URL, disputed words or number, the reason, and the best primary evidence available. A request does not guarantee removal; it triggers an evidence and rights review.',
@@ -1399,7 +1411,7 @@ async function build() {
   await write(join(dist, 'privacy', 'index.html'), renderPrivacy())
   await write(join(dist, 'support', 'index.html'), renderSupport())
   await write(join(dist, 'editorial', 'index.html'), renderEditorial())
-  await write(join(dist, 'corrections', 'index.html'), renderCorrections(siteStatus.notices))
+  await write(join(dist, 'corrections', 'index.html'), renderCorrections(siteStatus.notices, stories))
   await write(join(dist, 'accessibility', 'index.html'), renderAccessibility())
   await write(join(dist, 'security', 'index.html'), renderSecurity())
   for (const article of publicHouse) {
@@ -1426,7 +1438,17 @@ async function build() {
   await write(join(dist, 'app-feed', 'v1.json'), appFeed)
   await write(join(dist, 'feed.xml'), renderFeedXml(stories, appCopy.stories))
   await write(join(dist, 'robots.txt'), renderRobots())
-  const newest = stories[0]?.published ? isoDate(stories[0].published).slice(0, 10) : null
+  const newestMs = stories.length
+    ? Math.max(...stories.map((story) => Date.parse(storyUpdatedIso(story))).filter((ms) => Number.isFinite(ms)))
+    : Number.NaN
+  const newest = Number.isFinite(newestMs) ? new Date(newestMs).toISOString().slice(0, 10) : null
+  const correctionDates = [
+    ...siteStatus.notices.map((notice) => Date.parse(notice.effectiveAt)),
+    ...collectSourceCorrections(stories).map((entry) => Date.parse(entry.correctedAtUtc)),
+  ].filter((ms) => Number.isFinite(ms))
+  const latestCorrectionDate = correctionDates.length
+    ? new Date(Math.max(...correctionDates)).toISOString().slice(0, 10)
+    : null
   const urls = [
     { loc: `${SITE_ORIGIN}/`, lastmod: newest },
     { loc: `${SITE_ORIGIN}/coverage`, lastmod: fleetRegistry.reviewedAt.slice(0, 10) },
@@ -1435,10 +1457,10 @@ async function build() {
     { loc: `${SITE_ORIGIN}/privacy` },
     { loc: `${SITE_ORIGIN}/support` },
     { loc: `${SITE_ORIGIN}/editorial` },
-    { loc: `${SITE_ORIGIN}/corrections` },
+    { loc: `${SITE_ORIGIN}/corrections`, ...(latestCorrectionDate ? { lastmod: latestCorrectionDate } : {}) },
     { loc: `${SITE_ORIGIN}/accessibility` },
     { loc: `${SITE_ORIGIN}/security` },
-    ...stories.map((story) => ({ loc: publicStoryUrl(story), lastmod: isoDate(story.published).slice(0, 10) })),
+    ...stories.map((story) => ({ loc: publicStoryUrl(story), lastmod: storyUpdatedIso(story).slice(0, 10) })),
   ]
   await write(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(({ loc, lastmod }) => `<url><loc>${escapeXml(loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`).join('')}</urlset>\n`)
   await write(join(dist, 'llms.txt'), renderLlmsTxt())
