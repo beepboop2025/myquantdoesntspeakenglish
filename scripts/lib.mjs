@@ -119,16 +119,20 @@ const CONTRIBUTION_TRANSLATIONS = Object.freeze({
   bounded_no_change_record: 'It records that no qualifying change was observed within the stated boundary.',
   cross_bank_private_credit_concentration: 'It compares private-credit concentration across banks.',
   cross_engine_institution_synthesis: 'It brings signals from multiple institution screens together.',
+  cross_market_tier_change: 'It records a scored market segment moving between tiers.',
   cross_sectional_review_breadth: 'It shows how broadly the review signal appears across the group.',
   cross_signal_divergence: "It shows where the source's signals disagree.",
   coverage_gate_explanation: 'It explains why incomplete evidence prevents a public tier.',
   dated_forward_test: 'It names a dated check that can be revisited.',
   fresh_longitudinal_delta: 'It identifies what changed over time.',
+  funding_regime_change: 'It records a change in the separate funding overlay while segment tiers hold.',
   historical_case_file: 'It reconstructs what each historical lens showed before the recorded event.',
   misses_included: 'It keeps misses and unscoreable cases in the published record.',
   measurement_coverage_change: 'It records a change in measurement coverage.',
   peer_relative_change: 'It shows how the institution changed relative to its peers.',
+  published_measure_delta: 'It records a single-measure move while segment tiers hold.',
   within_quarter_cross_bank_ranking: 'It compares banks within the same quarter.',
+  within_tier_score_delta: 'It records a score movement inside an unchanged segment tier.',
 })
 
 const APP_TOPICS = Object.freeze({
@@ -946,21 +950,68 @@ const contributionKinds = (story) => String(story?.contribution || '')
   .split(/\s*·\s*/)
   .filter((part) => /^[a-z0-9_-]+$/.test(part))
 
+const KEY_NUMBER_RE = /(?:[$£€₹]\s*)?[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\s+(?:out of|of)\s+(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)?(?:\s*(?:%|(?:percentile|basis)\s+points?\b|bps\b|points?\b|times\b|months?\b|days?\b|years?\b|weeks?\b|(?:billion|million|trillion|thousand|crore|lakh|bn|mn|tn)\b)|(?:[KMBT\u00d7x](?![A-Za-z0-9])))?/gi
+const ISO_DATE_SPAN_RE = /\b\d{4}-\d{2}-\d{2}\b/g
+const CALENDAR_DATE_SPAN_RE = /\b(?:(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:,\s*\d{4})?|\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)(?:\s+\d{4})?)\b/gi
+
+function isSentenceBoundary(text, index) {
+  const ch = text[index]
+  if (ch !== '.' && ch !== '!' && ch !== '?') return false
+  const next = text[index + 1]
+  if (next === undefined) return true
+  if (ch === '.' && /\d/.test(text[index - 1] || '') && /\d/.test(next)) return false
+  return /[\s"')\]\u201d]/.test(next)
+}
+
+function sentenceAround(summary, matchIndex, matchLength) {
+  let start = 0
+  for (let i = matchIndex - 1; i >= 0; i -= 1) {
+    if (isSentenceBoundary(summary, i)) {
+      start = i + 1
+      break
+    }
+  }
+  let end = summary.length
+  for (let i = matchIndex + matchLength; i < summary.length; i += 1) {
+    if (isSentenceBoundary(summary, i)) {
+      end = i + 1
+      break
+    }
+  }
+  return summary.slice(start, end).trim()
+}
+
+function excludedDateSpans(summary) {
+  const spans = []
+  for (const re of [ISO_DATE_SPAN_RE, CALENDAR_DATE_SPAN_RE]) {
+    re.lastIndex = 0
+    for (const match of summary.matchAll(re)) {
+      spans.push([match.index, match.index + match[0].length])
+    }
+  }
+  return spans
+}
+
 function keyNumber(value) {
   const summary = String(value || '').trim()
   if (!summary) return null
-  const match = summary.match(/(?:[$£€₹]\s*)?[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\s+(?:out of|of)\s+(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)?(?:\s?(?:%|bps?|basis points?|[$£€₹][KMBT]?|[KMBT](?:n|illion)?))?/i)
-  if (!match) return null
-
-  const start = Math.max(
-    summary.lastIndexOf('.', match.index - 1),
-    summary.lastIndexOf('!', match.index - 1),
-    summary.lastIndexOf('?', match.index - 1),
-  ) + 1
-  const candidates = [summary.indexOf('.', match.index), summary.indexOf('!', match.index), summary.indexOf('?', match.index)]
-    .filter((index) => index !== -1)
-  const end = candidates.length ? Math.min(...candidates) + 1 : summary.length
-  return { value: match[0].trim(), label: summary.slice(start, end).trim() }
+  const dateSpans = excludedDateSpans(summary)
+  KEY_NUMBER_RE.lastIndex = 0
+  for (const match of summary.matchAll(KEY_NUMBER_RE)) {
+    const start = match.index
+    const end = start + match[0].length
+    const prev = summary[start - 1] || ''
+    const next = summary[end] || ''
+    if (/[A-Za-z0-9_-]/.test(prev)) continue
+    if (/[A-Za-z0-9_]/.test(next)) continue
+    if (next === '-' && /[A-Za-z]/.test(summary[end + 1] || '')) continue
+    if (dateSpans.some(([from, to]) => start < to && end > from)) continue
+    return {
+      value: match[0].trim(),
+      label: sentenceAround(summary, start, match[0].length),
+    }
+  }
+  return null
 }
 
 function reviewedKeyNumber(value) {
@@ -985,14 +1036,50 @@ function comparisonWithPrevious(value) {
 const SEICHE_CURRENT_RE = /^The board reads ([\d.]+) out of 100, ([A-Z_]+); the dated reserve path contributes ([+-]?[\d.]+) points; the pooled five-business-day event read is ([\d.]+)%; plumbing leads market pricing by ([+-]?[\d.]+) percentile points\. The index is ([+-]?[\d.]+) against the last published letter\.$/
 const SEICHE_LEGACY_RE = /^The composite reads ([\d.]+), regime ([A-Z_]+)\.(?: That is ([+-]?[\d.]+) on the day\.)? The Tell reads ([+-]?[\d.]+)\./
 const SEICHE_WEEK_AHEAD_RE = /^Issue (\d+) of the Monday letter\. The composite reads ([\d.]+), regime ([A-Z_]+)\. (\d+) pre-registered calls for the week and (\d+) dated items on the calendar\.(?: Last week's calls graded (\d+) of (\d+), misses first\.| The first issue, so there is nothing to grade yet\.)$/
-const UNDERTOW_COVERAGE_RE = /^(\d+) of (\d+) segments score today; (.+?) still accrue history\. The funding overlay reads ([A-Z_]+)\./
-const UNDERTOW_EXTREMES_RE = /The hottest qualifying measure is (.+?), at (.+?); the coolest is (.+?), at (.+?)\./
+const UNDERTOW_COVERAGE_RE = /^(\d+) of (\d+) segments score today; (.+?) (still accrue history|publish observations with their composites withheld)\. The funding overlay reads ([A-Z_]+)\./
+const UNDERTOW_EXTREMES_RE = /The hottest qualifying measure is (.+?), at (.+?); the coolest is (.+?), at (.+?)\.(?:\s|$)/
+const UNDERTOW_MEASURE_MOVE_RE = /([a-z0-9_]+) moved from ([\d.]+) to ([\d.]+) of its own history between (\d{4}-\d{2}-\d{2}) and (\d{4}-\d{2}-\d{2})\./
+const UNDERTOW_WITHIN_TIER_RE = /^([A-Z0-9_-]+) moves (tighter|easier) by ([\d.]+) inside ([A-Z_]+); funding reads ([A-Z_]+)\.?$/
+const UNDERTOW_MEASURE_TITLE_RE = /^([A-Z0-9_-]+) measure (rises|falls) ([\d.]+) percentile points; segment tiers hold\.?$/
+const UNDERTOW_TIER_CHANGE_RE = /^([A-Z0-9_-]+) moves ([A-Z_]+) to ([A-Z_]+); funding reads ([A-Z_]+)\.?$/
+const UNDERTOW_FUNDING_CHANGE_RE = /^Funding moves ([A-Z_]+) to ([A-Z_]+); segment tiers hold\.?$/
 
 const seicheCurrent = (story) => String(story?.dek || '').trim().match(SEICHE_CURRENT_RE)
 const seicheLegacy = (story) => String(story?.dek || '').trim().match(SEICHE_LEGACY_RE)
 const seicheWeekAhead = (story) => String(story?.dek || '').trim().match(SEICHE_WEEK_AHEAD_RE)
 const undertowCoverage = (story) => String(story?.dek || '').trim().match(UNDERTOW_COVERAGE_RE)
 const undertowExtremes = (story) => String(story?.dek || '').trim().match(UNDERTOW_EXTREMES_RE)
+const undertowMeasureMove = (story) => String(story?.dek || '').trim().match(UNDERTOW_MEASURE_MOVE_RE)
+const undertowWithinTier = (story) => String(story?.title || '').trim().match(UNDERTOW_WITHIN_TIER_RE)
+const undertowMeasureTitle = (story) => String(story?.title || '').trim().match(UNDERTOW_MEASURE_TITLE_RE)
+const undertowTierChange = (story) => String(story?.title || '').trim().match(UNDERTOW_TIER_CHANGE_RE)
+const undertowFundingChange = (story) => String(story?.title || '').trim().match(UNDERTOW_FUNDING_CHANGE_RE)
+
+function undertowMovementSummary(story) {
+  const withinTier = undertowWithinTier(story)
+  if (withinTier) {
+    return ` Inside the scored board, ${withinTier[1]} moved ${withinTier[2]} by ${withinTier[3]} while staying in ${withinTier[4]}.`
+  }
+  const measureTitle = undertowMeasureTitle(story)
+  const measureMove = undertowMeasureMove(story)
+  if (measureTitle && measureMove) {
+    const dir = measureTitle[2] === 'rises' ? 'up' : 'down'
+    return ` Published measure ${measureMove[1]} in ${measureTitle[1]} moved from ${measureMove[2]} to ${measureMove[3]} of its own history between ${measureMove[4]} and ${measureMove[5]} (${dir} ${measureTitle[3]} percentile points) while segment tiers held.`
+  }
+  if (measureTitle) {
+    const verb = measureTitle[2] === 'rises' ? 'rose' : 'fell'
+    return ` A published ${measureTitle[1]} measure ${verb} ${measureTitle[3]} percentile points while segment tiers held.`
+  }
+  const tierChange = undertowTierChange(story)
+  if (tierChange) {
+    return ` Inside the scored board, ${tierChange[1]} moved from ${tierChange[2]} to ${tierChange[3]}.`
+  }
+  const fundingChange = undertowFundingChange(story)
+  if (fundingChange) {
+    return ` The separate funding overlay moved from ${fundingChange[1]} to ${fundingChange[2]} while scored segment tiers held.`
+  }
+  return ''
+}
 
 function verdictSummary(story) {
   if (!object(story?.verdicts)) return ''
@@ -1016,16 +1103,24 @@ function sourceGroundedPlainEnglish(story) {
     }
     const weekAhead = seicheWeekAhead(story)
     if (weekAhead) {
+      const eventWord = Number(weekAhead[5]) === 1 ? 'dated event' : 'dated events'
       const grade = weekAhead[6]
         ? ` The previous week's calls graded ${weekAhead[6]} out of ${weekAhead[7]}, with misses disclosed first.`
         : ' This was the first edition, so no earlier calls could be graded.'
-      return `Before the week began, Seiche registered ${weekAhead[4]} calls and ${weekAhead[5]} dated events. Its funding composite was ${weekAhead[2]}, classified ${weekAhead[3]}.${grade}`
+      return `Before the week began, Seiche registered ${weekAhead[4]} calls and ${weekAhead[5]} ${eventWord}. Its funding composite was ${weekAhead[2]}, classified ${weekAhead[3]}.${grade}`
     }
   }
 
   if (story.product === 'liquilens-undertow') {
     const coverage = undertowCoverage(story)
     if (coverage) {
+      const gapNote = coverage[4] === 'still accrue history'
+        ? `${coverage[3]} still lack enough history, so those gaps are not an all-clear.`
+        : `${coverage[3]} publish dated observations with their composite tiers withheld, so those gaps are not an all-clear.`
+      const movement = undertowMovementSummary(story)
+      const fundingLine = undertowFundingChange(story)
+        ? ''
+        : ` Its separate funding overlay reads ${coverage[5]}.`
       const disagreement = /disagree inside at least one scored cell/i.test(dek)
         ? ' At least one scored segment contains measures pointing in different directions.'
         : ''
@@ -1033,7 +1128,7 @@ function sourceGroundedPlainEnglish(story) {
       const crossSection = extremes
         ? ` The source identifies ${extremes[1]} as hottest (${extremes[2]}) and ${extremes[3]} as coolest (${extremes[4]}) among qualifying measures.`
         : ''
-      return `Undertow can score ${coverage[1]} of ${coverage[2]} market segments today. ${coverage[3]} still lack enough history, so those gaps are not an all-clear. Its separate funding overlay reads ${coverage[4]}.${crossSection}${disagreement}`
+      return `Undertow can score ${coverage[1]} of ${coverage[2]} market segments today. ${gapNote}${movement}${fundingLine}${crossSection}${disagreement}`
     }
   }
 
@@ -1090,9 +1185,9 @@ function sourceGroundedWhyItMatters(story) {
     if (coverage) {
       const extremes = undertowExtremes(story)
       const crossSection = extremes
-        ? ` The source’s hottest qualifying measure is ${extremes[1]}, while its coolest is ${extremes[3]}; those endpoints show why the measures matter alongside the tier.`
+        ? ` The source's hottest qualifying measure is ${extremes[1]}, while its coolest is ${extremes[3]}; those endpoints show why the measures matter alongside the tier.`
         : ''
-      return `Only ${coverage[1]} of ${coverage[2]} market segments support a public tier in this record. That coverage boundary limits any cross-market conclusion, while the separate ${coverage[4]} funding overlay supplies context rather than a blended score.${crossSection}`
+      return `Only ${coverage[1]} of ${coverage[2]} market segments support a public tier in this record. That coverage boundary limits any cross-market conclusion, while the separate ${coverage[5]} funding overlay supplies context rather than a blended score.${crossSection}`
     }
     return 'Market-liquidity evidence matters when several holders may need the same exit, but a source tier is only as broad as its published coverage. Read the qualifying measures and missing segments before drawing a cross-market conclusion.'
   }
@@ -1140,23 +1235,55 @@ function sourceGroundedWhatChanged(story) {
     }
     const weekAhead = seicheWeekAhead(story)
     if (weekAhead) {
-      return `This forward calendar registers ${weekAhead[4]} calls and ${weekAhead[5]} dated events before the week unfolds. It is a pre-committed evaluation record rather than an observed daily change.`
+      const eventWord = Number(weekAhead[5]) === 1 ? 'dated event' : 'dated events'
+      return `This forward calendar registers ${weekAhead[4]} calls and ${weekAhead[5]} ${eventWord} before the week unfolds. It is a pre-committed evaluation record rather than an observed daily change.`
     }
   }
   if (story.product === 'liquilens-undertow') {
     const coverage = undertowCoverage(story)
     const extremes = undertowExtremes(story)
     const crossSection = extremes
-      ? ` Within the snapshot, ${extremes[1]} is the source’s hottest qualifying measure and ${extremes[3]} is its coolest.`
+      ? ` Within the snapshot, ${extremes[1]} is the source's hottest qualifying measure and ${extremes[3]} is its coolest.`
       : ''
+    if (coverage && kinds.includes('within_tier_score_delta')) {
+      const withinTier = undertowWithinTier(story)
+      if (withinTier) {
+        return `Inside the scored board, ${withinTier[1]} moved ${withinTier[2]} by ${withinTier[3]} while staying in ${withinTier[4]}; no segment crossed a tier boundary. ${coverage[1]} of ${coverage[2]} segments score, and the separate funding overlay reads ${coverage[5]}.${crossSection}`
+      }
+      return `The source records a score movement inside an unchanged segment tier. ${coverage[1]} of ${coverage[2]} segments score, and the separate funding overlay reads ${coverage[5]}.${crossSection}`
+    }
+    if (coverage && kinds.includes('published_measure_delta')) {
+      const measureTitle = undertowMeasureTitle(story)
+      const measureMove = undertowMeasureMove(story)
+      if (measureTitle && measureMove) {
+        const dir = measureTitle[2] === 'rises' ? 'up' : 'down'
+        return `Published measure ${measureMove[1]} in ${measureTitle[1]} moved from ${measureMove[2]} to ${measureMove[3]} of its own history between ${measureMove[4]} and ${measureMove[5]} (${dir} ${measureTitle[3]} percentile points) while scored segment tiers held. ${coverage[1]} of ${coverage[2]} segments score, and the separate funding overlay reads ${coverage[5]}. This is a single-measure move, not a validated composite change.`
+      }
+      if (measureTitle) {
+        const verb = measureTitle[2] === 'rises' ? 'rose' : 'fell'
+        return `A published ${measureTitle[1]} measure ${verb} ${measureTitle[3]} percentile points while scored segment tiers held. ${coverage[1]} of ${coverage[2]} segments score, and the separate funding overlay reads ${coverage[5]}.`
+      }
+    }
+    if (coverage && kinds.includes('cross_market_tier_change')) {
+      const tierChange = undertowTierChange(story)
+      if (tierChange) {
+        return `Segment ${tierChange[1]} moved from ${tierChange[2]} to ${tierChange[3]} inside the scored board. ${coverage[1]} of ${coverage[2]} segments score, and the separate funding overlay reads ${coverage[5]}.${crossSection}`
+      }
+    }
+    if (coverage && kinds.includes('funding_regime_change')) {
+      const fundingChange = undertowFundingChange(story)
+      if (fundingChange) {
+        return `The separate funding overlay moved from ${fundingChange[1]} to ${fundingChange[2]} while all scored segment tiers held. ${coverage[1]} of ${coverage[2]} segments score today.${crossSection}`
+      }
+    }
     if (coverage && kinds.includes('bounded_no_change_record')) {
-      return `The source reports no qualifying tier change inside the covered board. ${coverage[1]} of ${coverage[2]} segments score, and the separate funding overlay remains ${coverage[4]}.${crossSection}`
+      return `The source reports no qualifying tier change inside the covered board. ${coverage[1]} of ${coverage[2]} segments score, and the separate funding overlay remains ${coverage[5]}.${crossSection}`
     }
     if (coverage && kinds.includes('measurement_coverage_change')) {
-      return `The source marks a coverage change; ${coverage[1]} of ${coverage[2]} segments now score. The funding overlay is separately reported as ${coverage[4]}.${crossSection}`
+      return `The source marks a coverage change; ${coverage[1]} of ${coverage[2]} segments now score. The funding overlay is separately reported as ${coverage[5]}.${crossSection}`
     }
     if (coverage) {
-      return `This snapshot can score ${coverage[1]} of ${coverage[2]} segments and reports a separate ${coverage[4]} funding overlay.${crossSection} It does not provide a like-for-like prior value, so MyQuant does not infer a trend.`
+      return `This snapshot can score ${coverage[1]} of ${coverage[2]} segments and reports a separate ${coverage[5]} funding overlay.${crossSection} It does not provide a like-for-like prior value, so MyQuant does not infer a trend.`
     }
   }
   if (kinds.includes('fresh_longitudinal_delta')) {
