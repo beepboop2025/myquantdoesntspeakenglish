@@ -64,6 +64,12 @@ if (!homepage.includes('<a href="/coverage">Coverage</a>')
   || !homepage.includes('WHOLE FLEET / NO PHANTOM COVERAGE')) {
   throw new Error('homepage does not expose analysis quality and whole-fleet coverage')
 }
+if (!homepage.includes('LATEST BY DESK / SOURCE-DATED CHECK')
+  || !homepage.includes('id="sinceDate"')
+  || !homepage.includes('id="saveCheckBtn"')
+  || !homepage.includes('id="deskFreshnessData"')) {
+  throw new Error('homepage does not expose the source-dated returning-reader workflow')
+}
 for (const required of [
   'Close the tab.<br><em>Keep the signal.</em>',
   'No account, no cookie, no tracking pixel.',
@@ -178,6 +184,12 @@ for (const item of webFeed.items) {
 if ((homepage.match(/data-story(?:\s|>)/g) || []).length !== expectedWebIds.length) {
   throw new Error('homepage does not render every website archive record')
 }
+if ((homepage.match(/data-published="\d{4}-\d{2}-\d{2}"/g) || []).length !== expectedWebIds.length) {
+  throw new Error('homepage story cards do not all carry UTC publication dates')
+}
+if (!coveragePage.includes('Latest on file:')) {
+  throw new Error('coverage page omits latest on-file source dates for direct desks')
+}
 if ((atomFeed.match(/<entry>/g) || []).length !== expectedWebIds.length) {
   throw new Error('Atom feed does not contain every website archive record')
 }
@@ -202,6 +214,7 @@ for (const story of expectedSourceRecords) {
     || !page.includes('INTERPRETED /')
     || !page.includes('What changed')
     || !page.includes('What to check next')
+    || !page.includes('class="story-sequence"')
     || !page.includes(escapeHtml(feedItem._mqdnse.copy.whatChanged))
     || !page.includes(escapeHtml(feedItem._mqdnse.copy.nextCheck))
     || !page.includes(story.limitation.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;'))) {

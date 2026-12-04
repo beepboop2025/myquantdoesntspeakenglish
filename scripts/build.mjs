@@ -7,9 +7,11 @@ import {
   applyContentStatus,
   applyReleasePolicy,
   buildAppFeed,
+  buildDeskSummaries,
   buildInterpretation,
   buildProductFeedStatuses,
   buildSignalPulse,
+  buildStoryNeighbors,
   chooseLead,
   mergeChannelFeeds,
   normalizeHouseArticle,
@@ -203,10 +205,17 @@ function storyCard(story, index, consumerCopy) {
         : 'Interpreted'
     : story.editorialClass === 'house_investigation' ? 'MyQuant analysis' : 'House note'
   const summary = interpreted?.inEnglish || story.dek
-  return `<li class="story-card" data-story data-product="${escapeHtml(story.product)}" data-search="${escapeHtml(`${story.title} ${story.dek} ${story.beat} ${label}`.toLowerCase())}">
+  const publishedIso = isoDate(story.published)
+  const publishedDate = publishedIso.slice(0, 10)
+  const eventParsed = Number.isFinite(Date.parse(story.eventTime))
+  const eventDate = eventParsed ? isoDate(story.eventTime).slice(0, 10) : ''
+  const eventClockTag = eventParsed && eventDate !== publishedDate
+    ? `<span class="story-event-clock">Event ${escapeHtml(shortDate(story.eventTime))}</span>`
+    : ''
+  return `<li class="story-card" data-story data-product="${escapeHtml(story.product)}" data-published="${escapeHtml(publishedDate)}" data-published-iso="${escapeHtml(publishedIso)}" data-event-date="${escapeHtml(eventDate)}" data-search="${escapeHtml(`${story.title} ${story.dek} ${story.beat} ${label}`.toLowerCase())}">
     <div class="story-index">${String(index + 1).padStart(2, '0')}</div>
     <article>
-      <div class="story-meta"><span class="product product-${escapeHtml(story.product)}">${escapeHtml(label)}</span><time datetime="${escapeHtml(isoDate(story.published))}">${escapeHtml(shortDate(story.published))}</time><span>${escapeHtml(lane)}</span></div>
+      <div class="story-meta"><span class="product product-${escapeHtml(story.product)}">${escapeHtml(label)}</span><time datetime="${escapeHtml(publishedIso)}">${escapeHtml(shortDate(story.published))}</time>${eventClockTag}<span>${escapeHtml(lane)}</span></div>
       ${story.contentNotice ? `<p class="content-notice"><strong>${escapeHtml(story.contentNotice.status)}</strong> · ${escapeHtml(story.contentNotice.summary)}</p>` : ''}
       <h3><a href="${escapeHtml(url)}">${escapeHtml(story.title)}</a></h3>
       <p>${escapeHtml(summary)}</p>
@@ -216,13 +225,59 @@ function storyCard(story, index, consumerCopy) {
   </li>`
 }
 
-function sourceStatus(cache, product, publicCount) {
+function sourceStatus(cache, product, publicCount, deskSummary) {
   const status = cache.statuses[product] || { state: 'gap', detail: 'status unavailable' }
   const publicState = status.state === 'live' ? 'connected' : status.state
-  const detail = status.state === 'cached'
-    ? status.detail || `${publicCount} articles · latest check failed`
-    : `${publicCount} articles available`
-  return `<li data-state="${escapeHtml(status.state)}"><span>${escapeHtml(productLabel(product))}</span><b>${escapeHtml(publicState)}</b><small>${escapeHtml(detail)}</small></li>`
+  const latestPart = deskSummary?.latestPublished
+    ? `latest <time datetime="${escapeHtml(deskSummary.latestPublished)}">${escapeHtml(shortDate(deskSummary.latestPublished))}</time>`
+    : 'no published readings on file'
+  const detailHtml = status.state === 'cached'
+    ? `${escapeHtml(status.detail || `${publicCount} articles · latest check failed`)} · ${latestPart}`
+    : `${publicCount} article${publicCount === 1 ? '' : 's'} · ${latestPart}`
+  return `<li data-state="${escapeHtml(status.state)}"><a class="status-band__link" href="/?product=${escapeHtml(product)}#wire"><span>${escapeHtml(productLabel(product))}</span><b>${escapeHtml(publicState)}</b><small>${detailHtml}</small></a></li>`
+}
+
+function renderDeskSnapshot(deskSummaries) {
+  const cards = deskSummaries.map((desk) => {
+    const countLabel = `${desk.count} reading${desk.count === 1 ? '' : 's'} on file`
+    const datesHtml = desk.latestPublished
+      ? `<p class="desk-card__dates"><span>Published <time datetime="${escapeHtml(desk.latestPublished)}">${escapeHtml(shortDate(desk.latestPublished))}</time></span>${desk.latestEventTime && desk.latestEventDate !== desk.latestPublishedDate ? `<span>Event <time datetime="${escapeHtml(desk.latestEventTime)}">${escapeHtml(shortDate(desk.latestEventTime))}</time></span>` : ''}</p>`
+      : '<p class="desk-card__dates"><span>No published readings on file yet.</span></p>'
+    const headlineHtml = desk.latestUrl && desk.latestTitle
+      ? `<p class="desk-card__latest"><a href="${escapeHtml(desk.latestUrl)}">${escapeHtml(desk.latestTitle)}</a></p>`
+      : '<p class="desk-card__latest">Awaiting the next eligible source publication.</p>'
+    return `<article class="desk-card" data-desk-card="${escapeHtml(desk.product)}" data-desk-latest="${escapeHtml(desk.latestPublishedDate || '')}">
+      <div class="desk-card__head"><span class="product product-${escapeHtml(desk.product)}">${escapeHtml(desk.label)}</span><small>${escapeHtml(countLabel)}</small></div>
+      ${datesHtml}
+      ${headlineHtml}
+      <div class="desk-card__actions">
+        <button type="button" class="desk-card__filter" data-filter="${escapeHtml(desk.product)}">Filter ${escapeHtml(desk.label)}</button>
+        ${desk.latestUrl ? `<a href="${escapeHtml(desk.latestUrl)}">Open latest →</a>` : ''}
+      </div>
+    </article>`
+  }).join('')
+  return `<section class="desk-snapshot" aria-labelledby="desk-snapshot-title">
+    <header class="desk-snapshot__head">
+      <div><p class="eyebrow">LATEST BY DESK / SOURCE-DATED CHECK</p><h3 id="desk-snapshot-title">Newest source-dated reading on file for each desk.</h3></div>
+      <p>Each desk publishes on its own cadence. Dates reflect the latest published record in this archive, not a promise of daily updates.</p>
+    </header>
+    <div class="desk-snapshot__grid">${cards}</div>
+  </section>`
+}
+
+function renderStorySequence(neighbor) {
+  if (!neighbor) return ''
+  const olderHtml = neighbor.older
+    ? `<a class="story-sequence__link" href="${escapeHtml(neighbor.older.url)}"><span>← Older ${escapeHtml(neighbor.label)} reading</span><time datetime="${escapeHtml(neighbor.older.published)}">${escapeHtml(shortDate(neighbor.older.published))}</time><strong>${escapeHtml(neighbor.older.title)}</strong></a>`
+    : `<div class="story-sequence__empty"><span>Older ${escapeHtml(neighbor.label)} reading</span><strong>Earliest ${escapeHtml(neighbor.label)} reading in this archive.</strong></div>`
+  const newerHtml = neighbor.newer
+    ? `<a class="story-sequence__link" href="${escapeHtml(neighbor.newer.url)}"><span>Newer ${escapeHtml(neighbor.label)} reading →</span><time datetime="${escapeHtml(neighbor.newer.published)}">${escapeHtml(shortDate(neighbor.newer.published))}</time><strong>${escapeHtml(neighbor.newer.title)}</strong></a>`
+    : `<div class="story-sequence__empty"><span>Newer ${escapeHtml(neighbor.label)} reading</span><strong>Latest ${escapeHtml(neighbor.label)} reading on file.</strong></div>`
+  return `<nav class="story-sequence" aria-label="More readings from ${escapeHtml(neighbor.label)}">
+    ${olderHtml}
+    <a class="story-sequence__hub" href="/?product=${escapeHtml(neighbor.product)}#wire"><span>Reading ${neighbor.deskRank} of ${neighbor.deskCount}</span><strong>All ${escapeHtml(neighbor.label)} readings</strong></a>
+    ${newerHtml}
+  </nav>`
 }
 
 const GRAPH_PRODUCTS = [
@@ -331,16 +386,23 @@ function projectCountByGroup(registry) {
   ]))
 }
 
-function fleetProjectCard(project, storyCounts = {}, cache = {}) {
+function fleetProjectCard(project, storyCounts = {}, cache = {}, deskByProduct = {}) {
   const analysis = project.analysis
+  const deskProduct = analysis.product || (analysis.mode === 'EDITORIAL_PUBLISHER' ? 'myquant' : null)
+  const desk = deskProduct ? deskByProduct[deskProduct] || null : null
   const directCount = analysis.product ? storyCounts[analysis.product] || 0 : null
   const sourceState = analysis.product ? cache.statuses?.[analysis.product]?.state || 'gap' : null
   const title = project.url
     ? `<a href="${escapeHtml(project.url)}">${escapeHtml(project.label)} ↗</a>`
     : escapeHtml(project.label)
+  const latestLine = desk?.latestPublished
+    ? `<p class="coverage-freshness">Latest on file: <time datetime="${escapeHtml(desk.latestPublished)}">${escapeHtml(shortDate(desk.latestPublished))}</time>${desk.latestEventTime && desk.latestEventDate !== desk.latestPublishedDate ? ` · event ${escapeHtml(shortDate(desk.latestEventTime))}` : ''} · <a href="/?product=${escapeHtml(desk.product)}#wire">Open in reading room →</a></p>`
+    : desk
+      ? '<p class="coverage-freshness">No published readings on file yet.</p>'
+      : ''
   const direct = directCount === null
-    ? ''
-    : `<p class="coverage-count"><strong>${directCount}</strong> current reading${directCount === 1 ? '' : 's'} · ${escapeHtml(sourceState)}</p>`
+    ? (desk ? `<p class="coverage-count"><strong>${desk.count}</strong> house article${desk.count === 1 ? '' : 's'}</p>${latestLine}` : '')
+    : `<p class="coverage-count"><strong>${directCount}</strong> current reading${directCount === 1 ? '' : 's'} · ${escapeHtml(sourceState)}</p>${latestLine}`
   return `<article class="coverage-card" data-mode="${escapeHtml(analysis.mode)}">
     <div class="coverage-card__meta"><span>${escapeHtml(project.group || 'network')}</span><b>${escapeHtml(ANALYSIS_MODE_LABELS[analysis.mode] || analysis.mode)}</b></div>
     <h3>${title}</h3>
@@ -395,13 +457,14 @@ function renderAnalysisStandard(stories, consumerCopy) {
 function renderCoverage(registry, cache, stories) {
   const counts = Object.fromEntries(['liquilens', 'seiche', 'liquilens-undertow', 'myquant']
     .map((product) => [product, stories.filter((story) => story.product === product).length]))
+  const deskByProduct = Object.fromEntries(buildDeskSummaries(stories, cache.statuses).map((desk) => [desk.product, desk]))
   const groups = projectCountByGroup(registry)
   const familyCards = ['core', 'module', 'adjacent'].map((group) => `
     <section class="coverage-group" aria-labelledby="coverage-${group}">
       <header><p class="eyebrow">${escapeHtml(group.toUpperCase())} / ${groups[group]} PROJECTS</p><h2 id="coverage-${group}">${group === 'core' ? 'Product and evidence owners' : group === 'module' ? 'Declared research modules' : 'Clients, listings, sites, and authorities'}</h2></header>
-      <div>${registry.projects.filter((project) => project.group === group).map((project) => fleetProjectCard(project, counts, cache)).join('')}</div>
+      <div>${registry.projects.filter((project) => project.group === group).map((project) => fleetProjectCard(project, counts, cache, deskByProduct)).join('')}</div>
     </section>`).join('')
-  const networkCards = registry.networkProjects.map((project) => fleetProjectCard({ ...project, group: 'network' }, counts, cache)).join('')
+  const networkCards = registry.networkProjects.map((project) => fleetProjectCard({ ...project, group: 'network' }, counts, cache, deskByProduct)).join('')
 
   return `<!doctype html><html lang="en"><head>${head({
     title: `Coverage ledger — ${BRAND_NAME}`,
@@ -431,6 +494,10 @@ function renderHome(stories, cache, consumerCopy, registry) {
     : buildInterpretation(lead, consumerCopy?.[lead?.id])?.inEnglish || lead?.dek
   const counts = Object.fromEntries(['liquilens', 'seiche', 'liquilens-undertow', 'myquant'].map((product) => [product, stories.filter((story) => story.product === product).length]))
   const ordered = [...stories].sort((a, b) => Date.parse(b.published) - Date.parse(a.published))
+  const deskSummaries = buildDeskSummaries(ordered, cache.statuses)
+  const deskByProduct = Object.fromEntries(deskSummaries.map((desk) => [desk.product, desk]))
+  const editionLatestIso = ordered[0]?.published ? isoDate(ordered[0].published) : ''
+  const editionLatestDate = editionLatestIso ? editionLatestIso.slice(0, 10) : ''
   const pulse = buildSignalPulse(ordered, 28)
   const schema = {
     '@context': 'https://schema.org',
@@ -539,8 +606,8 @@ function renderHome(stories, cache, consumerCopy, registry) {
     </section>
 
     <section class="status-band" aria-labelledby="status-title">
-      <div><p class="eyebrow" id="status-title">ARTICLE CHECK</p><p>Missing evidence prints as missing. A surprisingly radical feature.</p></div>
-      <ul>${['liquilens', 'seiche', 'liquilens-undertow'].map((product) => sourceStatus(cache, product, counts[product])).join('')}</ul>
+      <div><p class="eyebrow" id="status-title">ARTICLE CHECK</p><p>Missing evidence prints as missing. Each desk prints its latest source date on file.</p></div>
+      <ul>${['liquilens', 'seiche', 'liquilens-undertow'].map((product) => sourceStatus(cache, product, counts[product], deskByProduct[product])).join('')}</ul>
     </section>
 
     ${signalCockpit(pulse)}
@@ -550,11 +617,12 @@ function renderHome(stories, cache, consumerCopy, registry) {
       <a href="/advertise">See the honest media card →</a>
     </aside>
 
-    <section class="wire" id="wire" aria-labelledby="wire-title">
+    <section class="wire" id="wire" aria-labelledby="wire-title" data-edition-latest="${escapeHtml(editionLatestIso)}" data-edition-date="${escapeHtml(editionLatestDate)}">
       <header class="wire-head">
         <div><p class="eyebrow">THE WHOLE ARGUMENT</p><h2 id="wire-title">Every article. No mystery pagination.</h2></div>
         <p role="status" aria-live="polite" aria-atomic="true"><strong id="visibleCount">${ordered.length}</strong> of ${ordered.length} articles visible</p>
       </header>
+      ${renderDeskSnapshot(deskSummaries)}
       <div class="filters" role="group" aria-label="Filter the article reading room">
         <button type="button" class="active" data-filter="all">All <span>${ordered.length}</span></button>
         <button type="button" data-filter="seiche">Seiche <span>${counts.seiche}</span></button>
@@ -563,8 +631,26 @@ function renderHome(stories, cache, consumerCopy, registry) {
         <button type="button" data-filter="myquant">House <span>${counts.myquant}</span></button>
         <label><span>Find a nervous noun</span><input id="storySearch" type="search" placeholder="funding, caveat, liquidity…" autocomplete="off"></label>
       </div>
+      <div class="return-bar" aria-label="Returning reader date check">
+        <div class="return-bar__controls">
+          <div class="return-presets" role="group" aria-label="Source publication date window">
+            <button type="button" class="active" data-since-preset="all" aria-pressed="true">All dates</button>
+            <button type="button" data-since-preset="7d" aria-pressed="false">Last 7d</button>
+            <button type="button" data-since-preset="30d" aria-pressed="false">Last 30d</button>
+            <button type="button" id="sinceCheckBtn" data-since-preset="check" aria-pressed="false" hidden>New since check</button>
+          </div>
+          <label class="return-date" for="sinceDate"><span>On or after</span><input id="sinceDate" type="date" aria-label="Show articles published on or after date"></label>
+          <div class="return-actions">
+            <button type="button" id="saveCheckBtn">Mark caught up</button>
+            <button type="button" id="clearCheckBtn" hidden>Clear check</button>
+            <button type="button" id="copyViewBtn">Copy view link</button>
+          </div>
+        </div>
+        <p class="return-status" id="returnStatus" role="status" aria-live="polite">${editionLatestIso ? `Latest reading on file: ${escapeHtml(shortDate(editionLatestIso))}. Saved check dates stay on this device only.` : 'No published readings on file yet.'}</p>
+      </div>
+      <script id="deskFreshnessData" type="application/json">${JSON.stringify(deskSummaries).replaceAll('<', '\\u003c')}</script>
       <ol class="story-list" id="storyList">${ordered.map((story, index) => storyCard(story, index, consumerCopy)).join('')}</ol>
-      <p class="no-results" id="noResults" hidden>The quant found nothing. This time, the English is innocent.</p>
+      <div class="no-results" id="noResults" hidden><p id="noResultsText">The quant found nothing. This time, the English is innocent.</p><button type="button" class="no-results__reset" id="resetFiltersBtn">Show all articles</button></div>
     </section>
 
     <section class="products" aria-labelledby="products-title">
@@ -597,7 +683,7 @@ function renderHome(stories, cache, consumerCopy, registry) {
 </body></html>`
 }
 
-function renderArticle(story) {
+function renderArticle(story, neighbor = null) {
   const article = story.article
   const lane = story.articleType === 'news_analysis'
     ? 'MYQUANT NEWS ANALYSIS'
@@ -638,16 +724,23 @@ function renderArticle(story) {
       ${newsLedger}
       <div class="article-body">${article.sections.map((section) => `<section><h2>${escapeHtml(section.heading)}</h2>${section.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>`).join('')}</div>
       <aside class="source-box"><p class="eyebrow">OPEN TABS, NOT MYSTERY MEAT</p><h2>Sources</h2><ol>${article.sources.map((source) => `<li><a href="${escapeHtml(source.url)}">${escapeHtml(source.label)} ↗</a>${source.release_id ? `<small>${escapeHtml(source.release_id)} · event record ${escapeHtml(preciseClock(source.event_time))}</small>` : ''}</li>`).join('')}</ol></aside>
+      ${renderStorySequence(neighbor)}
     </main>
     <footer><p>General market reporting and plain-English explanations—not personalised investment advice or a transaction recommendation. Jokes are not evidence. Evidence is linked.</p><p><a href="/">Back to the wire</a> · <a href="/editorial">Editorial standards</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a></p></footer>
     <script type="application/ld+json">${JSON.stringify(articleSchema).replaceAll('<', '\\u003c')}</script>
   </body></html>`
 }
 
-function renderInterpretation(interpretation) {
+function renderInterpretation(interpretation, neighbor = null) {
   const source = interpretation.source
   const copyLabel = interpretation.copyState === 'REVIEWED' ? 'reviewed plain English' : 'source-grounded explanation'
   const displayClock = (value) => Number.isFinite(Date.parse(value)) ? shortDate(value) : 'Not supplied by source'
+  const publishedDate = interpretation.publishedAt.slice(0, 10)
+  const eventParsed = Number.isFinite(Date.parse(interpretation.evidence.eventTime))
+  const eventDate = eventParsed ? isoDate(interpretation.evidence.eventTime).slice(0, 10) : ''
+  const eventByline = eventParsed && eventDate !== publishedDate
+    ? `<span>Event clock ${escapeHtml(shortDate(interpretation.evidence.eventTime))}</span>`
+    : ''
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'AnalysisNewsArticle',
@@ -680,7 +773,7 @@ function renderInterpretation(interpretation) {
   return `<!doctype html><html lang="en"><head>${head({ title: `${interpretation.title} — explained by ${BRAND_NAME}`, description: interpretation.inEnglish, canonical: interpretation.url, type: 'article' })}</head><body>
     <a class="skip" href="#interpretation">Skip to explanation</a>${masthead()}
     <main class="article-page interpretation-page" id="interpretation">
-      <header><p class="eyebrow">INTERPRETED / ${escapeHtml(source.label)} / ${escapeHtml(copyLabel)}</p><h1>${escapeHtml(interpretation.title)}</h1><p class="article-dek">${escapeHtml(interpretation.inEnglish)}</p><div class="byline"><span>MyQuant translation desk</span><time datetime="${escapeHtml(interpretation.publishedAt)}">Source published ${escapeHtml(shortDate(interpretation.publishedAt))}</time></div></header>
+      <header><p class="eyebrow">INTERPRETED / ${escapeHtml(source.label)} / ${escapeHtml(copyLabel)}</p><h1>${escapeHtml(interpretation.title)}</h1><p class="article-dek">${escapeHtml(interpretation.inEnglish)}</p><div class="byline"><span>MyQuant translation desk</span><time datetime="${escapeHtml(interpretation.publishedAt)}">Source published ${escapeHtml(shortDate(interpretation.publishedAt))}</time>${eventByline}</div></header>
       ${interpretation.contentNotice ? `<aside class="article-correction"><b>${escapeHtml(interpretation.contentNotice.status)}</b><p>${escapeHtml(interpretation.contentNotice.summary)}</p><time datetime="${escapeHtml(interpretation.contentNotice.effectiveAt)}">Effective ${escapeHtml(shortDate(interpretation.contentNotice.effectiveAt))}</time></aside>` : ''}
       ${interpretation.corrections?.map((correction) => `<aside class="article-correction"><b>SOURCE METADATA CORRECTION</b><p>${escapeHtml(correction.note)}</p><time datetime="${escapeHtml(isoDate(correction.correctedAt))}">Corrected ${escapeHtml(shortDate(correction.correctedAt))}</time></aside>`).join('') || ''}
       <aside class="interpretation-provenance"><b>This page explains; it does not replace.</b><p>${escapeHtml(source.label)} owns the underlying article and factual claim. MyQuant owns this explanation. Read the original before relying on the detail.</p><a href="${escapeHtml(source.url)}">Read the original ${escapeHtml(source.label)} record ↗</a></aside>
@@ -699,6 +792,7 @@ function renderInterpretation(interpretation) {
       <aside class="mental-model"><p class="eyebrow">MENTAL MODEL / NOT A NEW CLAIM</p><h2>Picture it this way</h2><p>${escapeHtml(interpretation.mentalModel)}</p></aside>
       <aside class="article-boundary interpretation-clocks"><b>Analysis gate</b><p>${escapeHtml(interpretation.analysis.qualityGate)}</p><b>Copy method</b><p>${escapeHtml(interpretation.analysis.copyMethod.replaceAll('_', ' ').toLowerCase())}</p><b>Evidence status</b><p>${escapeHtml(interpretation.evidence.status)}</p><b>Event clock</b><p>${escapeHtml(displayClock(interpretation.evidence.eventTime))}</p><b>Knowledge clock</b><p>${escapeHtml(displayClock(interpretation.evidence.knowledgeTime))}</p><b>What the source adds</b><p>${escapeHtml(interpretation.evidence.contribution)}</p></aside>
       <aside class="source-box"><p class="eyebrow">ORIGINAL REPORTING</p><h2>${escapeHtml(source.label)}</h2><p>This interpretation preserves source record <code>${escapeHtml(source.id)}</code> and its evidence boundary.</p><p><a href="${escapeHtml(source.url)}">Open the canonical specialist record ↗</a></p></aside>
+      ${renderStorySequence(neighbor)}
     </main>
     <footer><p>Interpreted specialist reporting—not personalised investment advice or a transaction recommendation. The original claim and caveat remain linked.</p><p><a href="/">All articles</a> · <a href="/editorial">Editorial standards</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a></p></footer>
     <script type="application/ld+json">${JSON.stringify(articleSchema).replaceAll('<', '\\u003c')}</script>
@@ -740,8 +834,20 @@ function renderInfoPage({ slug, eyebrow, title, dek, sections }) {
   </body></html>`
 }
 
-function renderFollow() {
+function renderFollow(deskSummaries = []) {
   const canonical = `${SITE_ORIGIN}/follow`
+  const deskByProduct = Object.fromEntries(deskSummaries.map((desk) => [desk.product, desk]))
+  const latestNote = (product) => {
+    const desk = deskByProduct[product]
+    if (!desk) return ''
+    if (!desk.latestPublished) return '<p class="follow-latest">No published archive readings on file yet.</p>'
+    return `<p class="follow-latest">Archive latest: <time datetime="${escapeHtml(desk.latestPublished)}">${escapeHtml(shortDate(desk.latestPublished))}</time> (${desk.count} on file)</p>`
+  }
+  const latestAll = deskSummaries
+    .map((desk) => desk.latestPublished)
+    .filter(Boolean)
+    .sort()
+    .at(-1) || null
   const desks = [
     ['MyQuant', `${SITE_ORIGIN}/feed.xml`],
     ['LiquiLens', 'https://t.me/LiquiLens_bot?start=myquant_follow_liquilens'],
@@ -788,23 +894,27 @@ function renderFollow() {
       <section class="follow-grid" aria-label="Follow individual desks">
         <article class="follow-card" data-product="myquant">
           <span>01 / PLAIN ENGLISH</span><h2>MyQuant</h2>
-          <p>Every eligible direct-source interpretation and sourced house analysis, in an open feed you control.</p>
-          <div class="follow-actions"><a href="/feed.xml">Atom feed →</a><a href="/feed.json">JSON Feed →</a></div>
+          <p>Every eligible direct-source interpretation and sourced house analysis, in an open feed you control. Automated readers can also connect to <code>${SITE_ORIGIN}/mcp</code>.</p>
+          ${latestAll ? `<p class="follow-latest">Latest archive reading: <time datetime="${escapeHtml(latestAll)}">${escapeHtml(shortDate(latestAll))}</time></p>` : ''}
+          <div class="follow-actions"><a href="/feed.xml">Atom feed →</a><a href="/feed.json">JSON Feed →</a><a href="/#wire">Check updates →</a></div>
         </article>
         <article class="follow-card" data-product="liquilens">
           <span>02 / INSTITUTIONS</span><h2>LiquiLens</h2>
           <p>The banking failure radar, delivered daily at 09:00 IST with the evidence boundary attached.</p>
-          <div class="follow-actions"><a href="https://t.me/LiquiLens_bot?start=myquant_follow_liquilens" target="_blank" rel="noopener noreferrer">Start the banking brief ↗</a></div>
+          ${latestNote('liquilens')}
+          <div class="follow-actions"><a href="https://t.me/LiquiLens_bot?start=myquant_follow_liquilens" target="_blank" rel="noopener noreferrer">Start the banking brief ↗</a><a href="/?product=liquilens#wire">Reading room →</a></div>
         </article>
         <article class="follow-card" data-product="seiche">
           <span>03 / FUNDING</span><h2>Seiche</h2>
           <p>The dollar-funding letter at 11:30 UTC, before the US open, with sources and countercase.</p>
-          <div class="follow-actions"><a href="https://t.me/seiche_desk_bot?start=myquant_follow_seiche" target="_blank" rel="noopener noreferrer">Start the daily letter ↗</a></div>
+          ${latestNote('seiche')}
+          <div class="follow-actions"><a href="https://t.me/seiche_desk_bot?start=myquant_follow_seiche" target="_blank" rel="noopener noreferrer">Start the daily letter ↗</a><a href="/?product=seiche#wire">Reading room →</a></div>
         </article>
         <article class="follow-card" data-product="undertow">
           <span>04 / MARKETS</span><h2>Undertow</h2>
           <p>Market-stress alerts and desk updates from the live cross-asset workspace.</p>
-          <div class="follow-actions"><a href="https://t.me/undertow_LiquiLens_bot?start=myquant_follow_undertow" target="_blank" rel="noopener noreferrer">Start market alerts ↗</a></div>
+          ${latestNote('liquilens-undertow')}
+          <div class="follow-actions"><a href="https://t.me/undertow_LiquiLens_bot?start=myquant_follow_undertow" target="_blank" rel="noopener noreferrer">Start market alerts ↗</a><a href="/?product=liquilens-undertow#wire">Reading room →</a></div>
         </article>
         <article class="follow-card" data-product="palimpsest">
           <span>05 / PUBLIC EVIDENCE</span><h2>Palimpsest</h2>
@@ -840,7 +950,7 @@ function renderPrivacy() {
         'This notice covers the public website, the app evidence feed, the iOS and Android app, and messages sent to the published support address. The legal operator/controller name and postal address must be added before public store release; that identity is an explicit release blocker, not a fact this page guesses.',
       ] },
       { heading: 'What stays on your device', paragraphs: [
-        'Stories you save and the topics you choose are stored locally on your device. We do not receive those choices. Removing the app or clearing its local data removes that local copy.',
+        'Stories you save and the topics you choose are stored locally on your device. If you use the website’s "Mark caught up" check-date control, that timestamp stays in your browser storage only and can be cleared anytime. We do not receive those choices. Removing the app or clearing browser storage removes that local copy.',
       ] },
       { heading: 'What the app requests', paragraphs: [
         `The app downloads a public evidence feed from <a href="${SITE_ORIGIN}/app-feed/v1.json">${SITE_ORIGIN}/app-feed/v1.json</a>. Vercel hosts the website and feed and may process ordinary request information such as IP address, IP-derived city/country, timestamp, requested path, protocol, user-agent or device/browser details, and service/security diagnostics to deliver and protect the service. See <a href="https://vercel.com/legal/privacy-notice">Vercel’s privacy notice</a>.`,
@@ -1192,9 +1302,11 @@ async function build() {
   }
   await cp(join(root, 'public'), dist, { recursive: true })
   await cp(join(root, 'server.json'), join(dist, 'server.json'))
+  const deskSummaries = buildDeskSummaries(stories, cache.statuses)
+  const storyNeighbors = buildStoryNeighbors(stories)
   await write(join(dist, 'index.html'), renderHome(stories, cache, appCopy.stories, fleetRegistry))
   await write(join(dist, 'coverage', 'index.html'), renderCoverage(fleetRegistry, cache, stories))
-  await write(join(dist, 'follow', 'index.html'), renderFollow())
+  await write(join(dist, 'follow', 'index.html'), renderFollow(deskSummaries))
   await write(join(dist, 'advertise', 'index.html'), renderAdvertise())
   await write(join(dist, 'privacy', 'index.html'), renderPrivacy())
   await write(join(dist, 'support', 'index.html'), renderSupport())
@@ -1202,9 +1314,17 @@ async function build() {
   await write(join(dist, 'corrections', 'index.html'), renderCorrections(siteStatus.notices))
   await write(join(dist, 'accessibility', 'index.html'), renderAccessibility())
   await write(join(dist, 'security', 'index.html'), renderSecurity())
-  for (const article of publicHouse) await write(join(dist, 'articles', article.article.slug, 'index.html'), renderArticle(article))
+  for (const article of publicHouse) {
+    await write(
+      join(dist, 'articles', article.article.slug, 'index.html'),
+      renderArticle(article, storyNeighbors.get(article.id) || null),
+    )
+  }
   for (const interpretation of publicInterpretations) {
-    await write(join(dist, 'interpreted', interpretation.slug, 'index.html'), renderInterpretation(interpretation))
+    await write(
+      join(dist, 'interpreted', interpretation.slug, 'index.html'),
+      renderInterpretation(interpretation, storyNeighbors.get(interpretation.id) || null),
+    )
   }
   await write(join(dist, 'feed.json'), renderFeedJson(stories, appCopy.stories))
   const appFeed = renderAppFeed(
