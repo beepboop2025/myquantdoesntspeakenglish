@@ -669,6 +669,91 @@ export function productLabel(product) {
   })[product] || product
 }
 
+export const DESK_ORDER = Object.freeze([
+  'liquilens-undertow',
+  'liquilens',
+  'seiche',
+  'myquant',
+])
+
+const utcIso = (value) => {
+  const parsed = Date.parse(value)
+  return Number.isFinite(parsed) ? new Date(parsed).toISOString() : null
+}
+
+/**
+ * Summarize what is on file per desk so a returning reader can verify the
+ * latest source publication date and event clock for each desk at a glance.
+ * Never fabricates dates when a desk has zero published stories.
+ */
+export function buildDeskSummaries(stories, statuses = {}) {
+  const list = array(stories).filter((story) => story?.publicationStatus === 'PUBLISHED')
+  return DESK_ORDER.map((product) => {
+    const deskStories = list
+      .filter((story) => story.product === product && Number.isFinite(Date.parse(story.published)))
+      .sort((a, b) => Date.parse(b.published) - Date.parse(a.published) || String(a.id).localeCompare(String(b.id)))
+    const latest = deskStories[0] || null
+    const latestPublished = latest ? utcIso(latest.published) : null
+    const latestEventTime = latest ? utcIso(latest.eventTime) : null
+    const statusEntry = statuses?.[product]
+    const feedState = product === 'myquant'
+      ? (deskStories.length ? 'house' : 'empty')
+      : (statusEntry?.state || (deskStories.length ? 'live' : 'gap'))
+    return {
+      product,
+      label: productLabel(product),
+      count: deskStories.length,
+      feedState,
+      latestPublished,
+      latestPublishedDate: latestPublished ? latestPublished.slice(0, 10) : null,
+      latestEventTime,
+      latestEventDate: latestEventTime ? latestEventTime.slice(0, 10) : null,
+      latestId: latest?.id || null,
+      latestTitle: latest?.title || null,
+      latestUrl: latest ? publicStoryUrl(latest) : null,
+      latestEvidenceStatus: latest?.evidenceStatus || null,
+    }
+  })
+}
+
+/**
+ * Compute same-desk chronological neighbors (newer and older dated readings)
+ * so an analyst can walk a single desk sequentially from any reading page.
+ */
+export function buildStoryNeighbors(stories) {
+  const byProduct = new Map()
+  for (const story of array(stories)) {
+    if (!story?.id || story.publicationStatus !== 'PUBLISHED' || !Number.isFinite(Date.parse(story.published))) {
+      continue
+    }
+    const bucket = byProduct.get(story.product) || []
+    bucket.push(story)
+    byProduct.set(story.product, bucket)
+  }
+  const neighbors = new Map()
+  for (const [product, bucket] of byProduct.entries()) {
+    const ordered = [...bucket].sort((a, b) => Date.parse(b.published) - Date.parse(a.published)
+      || String(a.id).localeCompare(String(b.id)))
+    const toRef = (story) => (story ? {
+      id: story.id,
+      title: story.title,
+      url: publicStoryUrl(story),
+      published: utcIso(story.published),
+    } : null)
+    ordered.forEach((story, index) => {
+      neighbors.set(story.id, {
+        product,
+        label: productLabel(product),
+        deskCount: ordered.length,
+        deskRank: index + 1,
+        newer: toRef(ordered[index - 1] || null),
+        older: toRef(ordered[index + 1] || null),
+      })
+    })
+  }
+  return neighbors
+}
+
 /**
  * Remove records that have an explicit legal/editorial hold for a public
  * channel. Source records remain in the private cache for audit and review.
