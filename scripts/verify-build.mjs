@@ -204,6 +204,24 @@ if (!coveragePage.includes('Latest on file:')) {
 if ((atomFeed.match(/<entry>/g) || []).length !== expectedWebIds.length) {
   throw new Error('Atom feed does not contain every website archive record')
 }
+if (!atomFeed.includes('<author><name>') || !atomFeed.includes('type="application/atom+xml"') || !atomFeed.includes('<content type="text">')) {
+  throw new Error('Atom feed lost RFC 4287 author, typed self link, or full text content')
+}
+const atomIds = [...atomFeed.matchAll(/<entry><id>([^<]+)<\/id>/g)].map((match) => match[1])
+if (new Set(atomIds).size !== expectedWebIds.length) {
+  throw new Error('Atom feed contains duplicate entry IDs')
+}
+const correctedWebItem = webFeed.items.find((item) => item._mqdnse?.evidence?.corrections?.length)
+if (correctedWebItem) {
+  if (!correctedWebItem.date_modified || correctedWebItem.date_modified <= correctedWebItem.date_published) {
+    throw new Error(`JSON Feed omits advanced date_modified on corrected item ${correctedWebItem.id}`)
+  }
+  const escapedId = correctedWebItem.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const atomEntry = atomFeed.match(new RegExp(`<entry><id>${escapedId}</id>[\\s\\S]*?</entry>`))?.[0] || ''
+  if (!atomEntry.includes(`<updated>${correctedWebItem.date_modified}</updated>`) || !atomEntry.includes('Metadata correction recorded')) {
+    throw new Error(`Atom feed omits advanced <updated> or correction text on ${correctedWebItem.id}`)
+  }
+}
 for (const story of expectedSourceRecords) {
   const page = await read(join('interpreted', storySlug(story), 'index.html'))
   const expectedUrl = publicStoryUrl(story)
@@ -227,6 +245,10 @@ for (const story of expectedSourceRecords) {
     || !page.includes('What to check next')
     || !page.includes('class="committee-note"')
     || !page.includes('id="committeeNotePlain"')
+    || !page.includes('class="briefing-subscribe"')
+    || !page.includes('href="/feed.xml"')
+    || !page.includes('href="/feed.json"')
+    || !page.includes('href="/follow"')
     || !page.includes('Captured-edition source published')
     || !page.includes(story.fingerprint)
     || !page.includes('excludes published/knowledge clocks')
@@ -266,6 +288,10 @@ for (const article of houseRecords.filter((record) => record.publication_status 
   if (!page.includes(escapeHtml(article.original_contribution))
     || !page.includes('class="committee-note"')
     || !page.includes('id="committeeNotePlain"')
+    || !page.includes('class="briefing-subscribe"')
+    || !page.includes('href="/feed.xml"')
+    || !page.includes('href="/feed.json"')
+    || !page.includes('href="/follow"')
     || !page.includes('<script src="/assets/app.js" defer></script>')
     || page.includes('Normalized-record digest')
     || !article.limitations.every((limitation) => page.includes(escapeHtml(limitation)))

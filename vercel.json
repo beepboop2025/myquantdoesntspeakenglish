@@ -11,6 +11,20 @@
   ],
   "headers": [
     {
+      "source": "/feed.xml",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Content-Type", "value": "application/atom+xml; charset=utf-8" }
+      ]
+    },
+    {
+      "source": "/feed.json",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Content-Type", "value": "application/feed+json; charset=utf-8" }
+      ]
+    },
+    {
       "source": "/app-feed/v1.json",
       "headers": [
         { "key": "Access-Control-Allow-Origin", "value": "*" },

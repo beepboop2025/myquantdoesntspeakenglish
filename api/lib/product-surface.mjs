@@ -28,7 +28,7 @@ const FEED_SCHEMA = 'mqdnse.web-feed.v1'
 const FEED_ITEM_SCHEMA = 'mqdnse.web-feed-item.v1'
 const FEED_AUTHORITY = 'PUBLIC_EDITORIAL_ARCHIVE'
 const APP_DISTRIBUTION = 'SUSPENDED_SEPARATE_CHANNEL'
-const ITEM_KEYS = new Set(['id', 'url', 'external_url', 'title', 'summary', 'date_published', 'tags', '_mqdnse'])
+const ITEM_KEYS = new Set(['id', 'url', 'external_url', 'title', 'summary', 'date_published', 'date_modified', 'tags', '_mqdnse'])
 const ITEM_META_KEYS = new Set([
   'schema', 'lane', 'product', 'beat', 'editorialClass', 'articleType', 'sourceRecordId',
   'sourceUrl', 'evidence', 'copy', 'sources', 'newsGate',
@@ -227,6 +227,7 @@ function validateStory(value, index) {
     title: requiredString(story.title, `${path}.title`, 1_024),
     summary: requiredString(story.summary, `${path}.summary`, 8_192),
     date_published: isoClock(story.date_published, `${path}.date_published`),
+    ...(story.date_modified === undefined ? {} : { date_modified: isoClock(story.date_modified, `${path}.date_modified`) }),
     tags: story.tags.map((tag, tagIndex) => requiredString(tag, `${path}.tags[${tagIndex}]`, 128)),
     _mqdnse: {
       schema: meta.schema,
