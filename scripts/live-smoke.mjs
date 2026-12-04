@@ -20,8 +20,10 @@ const [capabilities, health, openapi, catalog, discovery, publicManifest, editor
 
 if (capabilities.data?.product?.id !== 'myquant-editorial'
   || capabilities.data?.release?.api_version !== 'myquant.editorial/1.1'
-  || capabilities.data?.release?.mcp_version !== '2.1.1') {
-  throw new Error('live capabilities have incompatible product/API/MCP versions')
+  || capabilities.data?.release?.mcp_version !== '2.1.1'
+  || capabilities.data?.surfaces?.atom_feed !== `${base}/feed.xml`
+  || capabilities.data?.surfaces?.follow !== `${base}/follow`) {
+  throw new Error('live capabilities have incompatible product/API/MCP versions or subscribe surfaces')
 }
 if (health.data?.ok !== true || health.data?.mcp_version !== '2.1.1') {
   throw new Error('live health is incompatible')
@@ -66,9 +68,12 @@ if (initialized.result?.serverInfo?.version !== '2.1.1'
   || called.result?.isError !== false
   || called.result?.structuredContent?.mcp_version !== '2.1.1'
   || latest.result?.structuredContent?.feed?.item_count !== editorialFeed.items.length
+  || latest.result?.structuredContent?.feed?.atom_url !== `${base}/feed.xml`
+  || latest.result?.structuredContent?.feed?.follow_url !== `${base}/follow`
   || latest.result?.structuredContent?.stories?.[0]?.id !== firstId
   || latest.result?.structuredContent?.stories?.[0]?._mqdnse?.evidence?.publicationStatus !== 'PUBLISHED'
   || exact.result?.structuredContent?.story?.id !== firstId
+  || exact.result?.structuredContent?.feed?.atom_url !== `${base}/feed.xml`
   || searched.result?.structuredContent?.stories?.[0]?.id !== firstId) {
   throw new Error('live MCP initialize/list/call parity failed')
 }

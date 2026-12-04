@@ -191,6 +191,16 @@ for (const item of webFeed.items) {
     && /does not publish a like-for-like prior observation/i.test(copy.whatChanged)) {
     throw new Error(`Undertow delta dispatch fell back to cross-sectional snapshot wording: ${item.id}`)
   }
+  if (extension.lane === 'INTERPRETED'
+    && /^https:\/\/liquilens-undertow\.com\/dispatch\/\d{4}-\d{2}-\d{2}\.json(?:[?#]|$)/i.test(extension.sourceUrl)
+    && !extension.sources[0]?.label?.includes('latest edition for that date; mutable JSON URL')) {
+    throw new Error(`Undertow mutable JSON source lacks edition disclosure in feed.json: ${item.id}`)
+  }
+  if (extension.lane === 'INTERPRETED'
+    && /^https:\/\/liquilens\.in\/desk\/#/i.test(extension.sourceUrl)
+    && !extension.sources[0]?.label?.includes('live rolling board; no static archive')) {
+    throw new Error(`LiquiLens rolling desk source lacks archive disclosure in feed.json: ${item.id}`)
+  }
 }
 if ((homepage.match(/data-story(?:\s|>)/g) || []).length !== expectedWebIds.length) {
   throw new Error('homepage does not render every website archive record')
