@@ -9,6 +9,7 @@ import {
   createEditorialFeedReader,
   getHealth,
 } from '../api/lib/product-surface.mjs'
+import { describeSourceFormat } from '../scripts/lib.mjs'
 
 function responseRecorder() {
   return {
@@ -421,4 +422,41 @@ test('product, REST, MCP, and deployed-source versions remain explicit', () => {
   })
   assert.equal(getHealth().mcp_version, '2.1.1')
   assert.equal(getHealth().source_sha, null)
+})
+
+test('capabilities and MCP feed receipts expose Atom and follow subscribe routes without contradictions', async () => {
+  assert.equal(CAPABILITIES.surfaces.editorial_feed, 'https://myquantdoesntspeakenglish.com/feed.json')
+  assert.equal(CAPABILITIES.surfaces.atom_feed, 'https://myquantdoesntspeakenglish.com/feed.xml')
+  assert.equal(CAPABILITIES.surfaces.follow, 'https://myquantdoesntspeakenglish.com/follow')
+  const appFeedFeature = CAPABILITIES.features.find((feature) => feature.id === 'app-feed')
+  assert.equal(appFeedFeature?.status, 'suspended')
+  const finiteFeature = CAPABILITIES.features.find((feature) => feature.id === 'finite-briefing')
+  assert.doesNotMatch(finiteFeature?.description || '', /up to five/i)
+
+  const reader = createEditorialFeedReader({
+    fetchImpl: async () => feedResponse(feedDocument(3)),
+  })
+  const latest = await reader.latestStories({ limit: 1 })
+  assert.equal(latest.feed.url, 'https://myquantdoesntspeakenglish.com/feed.json')
+  assert.equal(latest.feed.atom_url, 'https://myquantdoesntspeakenglish.com/feed.xml')
+  assert.equal(latest.feed.follow_url, 'https://myquantdoesntspeakenglish.com/follow')
+
+  const exact = await reader.getStory({ id: 'myquant:test-release-story' })
+  assert.equal(exact.feed.atom_url, 'https://myquantdoesntspeakenglish.com/feed.xml')
+  assert.equal(exact.feed.follow_url, 'https://myquantdoesntspeakenglish.com/follow')
+})
+
+test('describeSourceFormat labels mutable dated JSON and live rolling desk URLs for feed and MCP citations', () => {
+  const undertow = describeSourceFormat('https://liquilens-undertow.com/dispatch/2026-12-04.json')
+  assert.equal(undertow.isMutableDatedJson, true)
+  assert.equal(undertow.parenSuffix, ' (latest edition for that date; mutable JSON URL)')
+
+  const liquilens = describeSourceFormat('https://liquilens.in/desk/#liquilens-us-ndfi-34953-2026-09-30')
+  assert.equal(liquilens.isLiveRollingBoard, true)
+  assert.equal(liquilens.parenSuffix, ' (live rolling board; no static archive)')
+
+  const seiche = describeSourceFormat('https://seiche.info/investigations/the-282-billion-settlement-test/')
+  assert.equal(seiche.isMutableDatedJson, false)
+  assert.equal(seiche.isLiveRollingBoard, false)
+  assert.equal(seiche.parenSuffix, '')
 })

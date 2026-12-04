@@ -89,12 +89,43 @@ metadata remains public and cacheable.
 
 The deployed Streamable HTTP endpoint is
 [`https://myquantdoesntspeakenglish.com/mcp`](https://myquantdoesntspeakenglish.com/mcp).
-No API key is required for these public read-only tools. Connect through the
+No local package install or API key is required for these public read-only
+tools. Connect through the
 [Glama remote connector](https://glama.ai/mcp/connectors/io.github.beepboop2025/myquant-editorial)
-or a compatible MCP client. The separate
+or point any Streamable HTTP MCP client directly at the hosted endpoint:
+
+```json
+{
+  "mcpServers": {
+    "myquant-editorial": {
+      "type": "http",
+      "url": "https://myquantdoesntspeakenglish.com/mcp"
+    }
+  }
+}
+```
+
+Or run a quick read-only check from any terminal:
+
+```bash
+curl -sS https://myquantdoesntspeakenglish.com/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'MCP-Protocol-Version: 2025-11-25' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"latest_stories","arguments":{"limit":3}}}'
+```
+
+To follow new and materially corrected briefings in a standards-based reader
+(stable entry IDs, no duplicates, no account or tracking):
+
+- Atom 1.0 feed: [`https://myquantdoesntspeakenglish.com/feed.xml`](https://myquantdoesntspeakenglish.com/feed.xml)
+- JSON Feed 1.1: [`https://myquantdoesntspeakenglish.com/feed.json`](https://myquantdoesntspeakenglish.com/feed.json)
+- Follow hub (feeds and desk Telegram channels): [`https://myquantdoesntspeakenglish.com/follow`](https://myquantdoesntspeakenglish.com/follow)
+
+The separate
 [Glama repository listing](https://glama.ai/mcp/servers/beepboop2025/myquantdoesntspeakenglish)
-tracks source licensing and optional Glama-hosted releases; a repository scan
-is distinct from inspection of the deployed remote connector.
+tracks source licensing and repository metadata; this repository is a hosted
+Vercel deployment, not an npm CLI package, so external clients should use the
+hosted Streamable HTTP endpoint above rather than building locally.
 
 ## Software license and content rights
 

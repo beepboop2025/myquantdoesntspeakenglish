@@ -15,6 +15,7 @@ import {
   buildSignalPulse,
   buildStoryNeighbors,
   chooseLead,
+  describeSourceFormat,
   mergeChannelFeeds,
   normalizeHouseArticle,
   normalizePayload,
@@ -1205,10 +1206,11 @@ function renderFeedJson(stories, consumerCopy) {
         } : {}),
         ...(interpretation?.keyNumber ? { keyNumber: interpretation.keyNumber } : {}),
       }
+      const sourceFormat = interpretation ? describeSourceFormat(story.url) : null
       const sources = interpretation
         ? [{
             id: story.id,
-            label: productLabel(story.product),
+            label: `${productLabel(story.product)}${sourceFormat.parenSuffix}`,
             url: story.url,
             fingerprint: story.fingerprint,
           }]
@@ -1262,7 +1264,7 @@ function renderFeedXml(stories, consumerCopy) {
     : Date.now()
   const updated = new Date(updatedMs).toISOString()
   return `<?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom"><title>${escapeXml(BRAND_NAME)}</title><subtitle>Specialist finance reporting, interpreted with evidence links.</subtitle><id>${SITE_ORIGIN}/</id><author><name>${escapeXml(BRAND_NAME)}</name><uri>${SITE_ORIGIN}/</uri></author><link rel="alternate" type="text/html" href="${SITE_ORIGIN}/"/><link rel="self" type="application/atom+xml" href="${SITE_ORIGIN}/feed.xml"/><updated>${escapeXml(updated)}</updated>${stories.map((story) => { const interpretation = buildInterpretation(story, consumerCopy?.[story.id]); const entryUpdated = storyUpdatedIso(story); const entryContent = buildAtomEntryContent(story, interpretation); return `<entry><id>${escapeXml(story.id)}</id><title>${escapeXml(story.title)}</title><link rel="alternate" type="text/html" href="${escapeXml(publicStoryUrl(story))}"/>${interpretation ? `<link rel="related" href="${escapeXml(story.url)}" title="Original ${escapeXml(productLabel(story.product))} record"/>` : ''}<published>${escapeXml(isoDate(story.published))}</published><updated>${escapeXml(entryUpdated)}</updated><summary>${escapeXml(interpretation?.inEnglish || story.dek)}</summary><content type="text">${escapeXml(entryContent)}</content><category term="${interpretation ? 'interpreted' : 'myquant-analysis'}"/><category term="${escapeXml(story.product)}"/></entry>` }).join('')}</feed>\n`
+<feed xmlns="http://www.w3.org/2005/Atom"><title>${escapeXml(BRAND_NAME)}</title><subtitle>Specialist finance reporting, interpreted with evidence links.</subtitle><id>${SITE_ORIGIN}/</id><author><name>${escapeXml(BRAND_NAME)}</name><uri>${SITE_ORIGIN}/</uri></author><link rel="alternate" type="text/html" href="${SITE_ORIGIN}/"/><link rel="self" type="application/atom+xml" href="${SITE_ORIGIN}/feed.xml"/><updated>${escapeXml(updated)}</updated>${stories.map((story) => { const interpretation = buildInterpretation(story, consumerCopy?.[story.id]); const entryUpdated = storyUpdatedIso(story); const entryContent = buildAtomEntryContent(story, interpretation); const sourceFmt = interpretation ? describeSourceFormat(story.url) : null; const relatedTitle = sourceFmt?.isMutableDatedJson ? `Latest ${productLabel(story.product)} edition for date (mutable JSON)` : `Original ${productLabel(story.product)} record${sourceFmt?.shortTag || ''}`; return `<entry><id>${escapeXml(story.id)}</id><title>${escapeXml(story.title)}</title><link rel="alternate" type="text/html" href="${escapeXml(publicStoryUrl(story))}"/>${interpretation ? `<link rel="related" href="${escapeXml(story.url)}" title="${escapeXml(relatedTitle)}"/>` : ''}<published>${escapeXml(isoDate(story.published))}</published><updated>${escapeXml(entryUpdated)}</updated><summary>${escapeXml(interpretation?.inEnglish || story.dek)}</summary><content type="text">${escapeXml(entryContent)}</content><category term="${interpretation ? 'interpreted' : 'myquant-analysis'}"/><category term="${escapeXml(story.product)}"/></entry>` }).join('')}</feed>\n`
 }
 
 function renderRobots() {
@@ -1291,6 +1293,7 @@ MyQuant publishes two explicit lanes: Interpreted pages for source-published Sei
 - Home: ${SITE_ORIGIN}/
 - JSON Feed: ${SITE_ORIGIN}/feed.json
 - Atom: ${SITE_ORIGIN}/feed.xml
+- Follow and subscribe: ${SITE_ORIGIN}/follow
 - Suspended app feed: ${SITE_ORIGIN}/app-feed/v1.json
 - Public API: ${SITE_ORIGIN}/api/v1/capabilities
 - OpenAPI: ${SITE_ORIGIN}/openapi.json

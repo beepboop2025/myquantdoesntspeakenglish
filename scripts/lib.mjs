@@ -1556,7 +1556,7 @@ function formatCorrectionRecordedAt(value) {
   return raw === utcIso ? `${raw} (${label} UTC)` : `${raw} (${utcIso} / ${label} UTC)`
 }
 
-function describeSourceFormat(url) {
+export function describeSourceFormat(url) {
   const text = String(url || '')
   const isMutableDatedJson = /^https:\/\/liquilens-undertow\.com\/dispatch\/\d{4}-\d{2}-\d{2}\.json(?:[?#]|$)/i.test(text)
   const isJsonSource = /\.json(?:[?#]|$)/i.test(text)
@@ -1571,6 +1571,7 @@ function describeSourceFormat(url) {
     isLiveRollingBoard,
     shortTag: isMutableDatedJson ? ' (latest for date, mutable JSON)' : isJsonSource ? ' (JSON)' : isLiveRollingBoard ? ' (live board)' : '',
     detailSuffix: notes.length ? `, ${notes.join('; ')}` : '',
+    parenSuffix: notes.length ? ` (${notes.join('; ')})` : '',
   }
 }
 
