@@ -7,6 +7,7 @@ import {
   applyContentStatus,
   applyReleasePolicy,
   buildAppFeed,
+  buildAtomEntryContent,
   buildCommitteeNote,
   buildDeskSummaries,
   buildInterpretation,
@@ -23,6 +24,7 @@ import {
   productLabel,
   publicStoryUrl,
   selectPublicationCandidates,
+  storyUpdatedIso,
   validAppCopyDocument,
 } from './lib.mjs'
 
@@ -721,6 +723,26 @@ function renderCommitteeNote(record) {
     </section>`
 }
 
+function renderBriefingSubscribe() {
+  return `<aside class="briefing-subscribe" id="subscribe" aria-labelledby="briefing-subscribe-title">
+      <div class="briefing-subscribe__head">
+        <div>
+          <p class="eyebrow">SUBSCRIBE / NO ACCOUNT OR TRACKING</p>
+          <h2 id="briefing-subscribe-title">Follow new briefings and corrections.</h2>
+        </div>
+        <p class="briefing-subscribe__note">Standards-based Atom and JSON Feeds use stable entry IDs: new briefings arrive once, and materially corrected briefings update in place without duplicates.</p>
+      </div>
+      <div class="briefing-subscribe__actions">
+        <a class="briefing-subscribe__link" href="/feed.xml">Atom feed (/feed.xml)</a>
+        <button type="button" class="briefing-subscribe__btn" data-copy-url="${SITE_ORIGIN}/feed.xml" data-copy-label="Atom feed URL">Copy Atom URL</button>
+        <a class="briefing-subscribe__link" href="/feed.json">JSON Feed (/feed.json)</a>
+        <button type="button" class="briefing-subscribe__btn" data-copy-url="${SITE_ORIGIN}/feed.json" data-copy-label="JSON Feed URL">Copy JSON Feed URL</button>
+        <a class="briefing-subscribe__link briefing-subscribe__link--follow" href="/follow">All desks &amp; Telegram →</a>
+        <span class="briefing-subscribe__status" data-copy-status role="status" aria-live="polite"></span>
+      </div>
+    </aside>`
+}
+
 function renderArticle(story, neighbor = null) {
   const article = story.article
   const lane = story.articleType === 'news_analysis'
@@ -763,9 +785,10 @@ function renderArticle(story, neighbor = null) {
       <div class="article-body">${article.sections.map((section) => `<section><h2>${escapeHtml(section.heading)}</h2>${section.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>`).join('')}</div>
       ${renderCommitteeNote(story)}
       <aside class="source-box"><p class="eyebrow">OPEN TABS, NOT MYSTERY MEAT</p><h2>Sources</h2><ol>${article.sources.map((source) => `<li><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.label)} ↗</a>${source.release_id ? `<small>${escapeHtml(source.release_id)} · event record ${escapeHtml(preciseClock(source.event_time))}</small>` : ''}</li>`).join('')}</ol></aside>
+      ${renderBriefingSubscribe()}
       ${renderStorySequence(neighbor)}
     </main>
-    <footer><p>General market reporting and plain-English explanations—not personalised investment advice or a transaction recommendation. Jokes are not evidence. Evidence is linked.</p><p><a href="/">Back to the wire</a> · <a href="/editorial">Editorial standards</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a></p></footer>
+    <footer><p>General market reporting and plain-English explanations, not personalised investment advice or a transaction recommendation. Jokes are not evidence. Evidence is linked.</p><p><a href="/">Back to the wire</a> · <a href="/follow">Follow</a> · <a href="/feed.xml">Atom</a> · <a href="/feed.json">JSON Feed</a> · <a href="/editorial">Editorial standards</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a></p></footer>
     <script type="application/ld+json">${JSON.stringify(articleSchema).replaceAll('<', '\\u003c')}</script>
     <script src="/assets/app.js" defer></script>
   </body></html>`
@@ -843,9 +866,10 @@ function renderInterpretation(interpretation, neighbor = null) {
       <aside class="article-boundary interpretation-clocks"><b>Analysis gate</b><p>${escapeHtml(interpretation.analysis.qualityGate)}</p><b>Copy method</b><p>${escapeHtml(interpretation.analysis.copyMethod.replaceAll('_', ' ').toLowerCase())}</p><b>Evidence status</b><p>${escapeHtml(interpretation.evidence.status)}</p><b>Event clock</b><p>${escapeHtml(displayClock(interpretation.evidence.eventTime))}</p><b>Knowledge clock</b><p>${escapeHtml(displayClock(interpretation.evidence.knowledgeTime))}</p><b>What the source adds</b><p>${escapeHtml(interpretation.evidence.contribution)}</p></aside>
       ${renderCommitteeNote(interpretation)}
       <aside class="source-box"><p class="eyebrow">ORIGINAL REPORTING</p><h2>${escapeHtml(source.label)}</h2><p>This interpretation preserves source record <code>${escapeHtml(source.id)}</code> and its evidence boundary. Normalized-record digest (selected normalized feed fields only; excludes published/knowledge clocks, this note, and original file): <code>${escapeHtml(source.fingerprint)}</code>.</p><p class="source-box__url">Canonical URL: <code>${escapeHtml(source.url)}</code></p><p><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sourceBoxLinkLabel)}</a></p></aside>
+      ${renderBriefingSubscribe()}
       ${renderStorySequence(neighbor)}
     </main>
-    <footer><p>Interpreted specialist reporting—not personalised investment advice or a transaction recommendation. The original claim and caveat remain linked.</p><p><a href="/">All articles</a> · <a href="/editorial">Editorial standards</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a></p></footer>
+    <footer><p>Interpreted specialist reporting, not personalised investment advice or a transaction recommendation. The original claim and caveat remain linked.</p><p><a href="/">All articles</a> · <a href="/follow">Follow</a> · <a href="/feed.xml">Atom</a> · <a href="/feed.json">JSON Feed</a> · <a href="/editorial">Editorial standards</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a></p></footer>
     <script type="application/ld+json">${JSON.stringify(articleSchema).replaceAll('<', '\\u003c')}</script>
     <script src="/assets/app.js" defer></script>
   </body></html>`
@@ -883,6 +907,7 @@ function renderInfoPage({ slug, eyebrow, title, dek, sections }) {
     </main>
     <footer><p>General market reporting and plain-English explanations—not personalised investment advice or a transaction recommendation.</p><p><a href="/">Home</a> · <a href="/editorial">Editorial standards</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a> · <a href="/support">Support</a> · <a href="/accessibility">Accessibility</a> · <a href="/security">Security</a></p></footer>
     <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>
+    <script src="/assets/app.js" defer></script>
   </body></html>`
 }
 
@@ -946,9 +971,10 @@ function renderFollow(deskSummaries = []) {
       <section class="follow-grid" aria-label="Follow individual desks">
         <article class="follow-card" data-product="myquant">
           <span>01 / PLAIN ENGLISH</span><h2>MyQuant</h2>
-          <p>Every eligible direct-source interpretation and sourced house analysis, in an open feed you control. Automated readers can also connect to <code>${SITE_ORIGIN}/mcp</code>.</p>
+          <p>Every eligible direct-source interpretation and sourced house analysis, in an open feed you control. Stable entry IDs keep new briefings and material corrections in place without duplicates. Automated readers can also connect to <code>${SITE_ORIGIN}/mcp</code>.</p>
           ${latestAll ? `<p class="follow-latest">Latest archive reading: <time datetime="${escapeHtml(latestAll)}">${escapeHtml(shortDate(latestAll))}</time></p>` : ''}
           <div class="follow-actions"><a href="/feed.xml">Atom feed →</a><a href="/feed.json">JSON Feed →</a><a href="/#wire">Check updates →</a></div>
+          <div class="follow-copy-row"><button type="button" class="briefing-subscribe__btn" data-copy-url="${SITE_ORIGIN}/feed.xml" data-copy-label="Atom feed URL">Copy Atom URL</button><button type="button" class="briefing-subscribe__btn" data-copy-url="${SITE_ORIGIN}/feed.json" data-copy-label="JSON Feed URL">Copy JSON Feed URL</button><span class="briefing-subscribe__status" data-copy-status role="status" aria-live="polite"></span></div>
         </article>
         <article class="follow-card" data-product="liquilens">
           <span>02 / INSTITUTIONS</span><h2>LiquiLens</h2>
@@ -988,6 +1014,7 @@ function renderFollow(deskSummaries = []) {
     </main>
     <footer><p>General market reporting and evidence briefings—not personalised investment advice or a transaction recommendation.</p><p><a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/support">Support</a></p></footer>
     <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>
+    <script src="/assets/app.js" defer></script>
   </body></html>`
 }
 
@@ -1186,13 +1213,16 @@ function renderFeedJson(stories, consumerCopy) {
             fingerprint: story.fingerprint,
           }]
         : story.article.sources.map((source) => ({ ...source }))
+      const publishedIso = isoDate(story.published)
+      const updatedIso = storyUpdatedIso(story)
       return {
         id: story.id,
         url: publicStoryUrl(story),
         ...(interpretation ? { external_url: story.url } : {}),
         title: story.title,
         summary: copy.inEnglish,
-        date_published: isoDate(story.published),
+        date_published: publishedIso,
+        ...(updatedIso > publishedIso ? { date_modified: updatedIso } : {}),
         tags: [interpretation ? 'interpreted' : 'myquant-analysis', story.product, story.beat, story.evidenceStatus],
         _mqdnse: {
           schema: 'mqdnse.web-feed-item.v1',
@@ -1227,9 +1257,12 @@ function renderAppFeed(stories, generatedAt, consumerCopy, notices, releaseStatu
 }
 
 function renderFeedXml(stories, consumerCopy) {
-  const updated = stories[0]?.published || new Date().toISOString()
+  const updatedMs = stories.length
+    ? Math.max(...stories.map((story) => Date.parse(storyUpdatedIso(story))).filter((ms) => Number.isFinite(ms)))
+    : Date.now()
+  const updated = new Date(updatedMs).toISOString()
   return `<?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom"><title>${BRAND_NAME}</title><subtitle>Specialist finance reporting, interpreted with evidence links.</subtitle><id>${SITE_ORIGIN}/</id><link rel="alternate" href="${SITE_ORIGIN}/"/><link rel="self" href="${SITE_ORIGIN}/feed.xml"/><updated>${escapeXml(isoDate(updated))}</updated>${stories.map((story) => { const interpretation = buildInterpretation(story, consumerCopy?.[story.id]); return `<entry><id>${escapeXml(story.id)}</id><title>${escapeXml(story.title)}</title><link href="${escapeXml(publicStoryUrl(story))}"/>${interpretation ? `<link rel="related" href="${escapeXml(story.url)}" title="Original ${escapeXml(productLabel(story.product))} record"/>` : ''}<published>${escapeXml(isoDate(story.published))}</published><updated>${escapeXml(isoDate(story.published))}</updated><summary>${escapeXml(interpretation?.inEnglish || story.dek)}</summary><category term="${interpretation ? 'interpreted' : 'myquant-analysis'}"/><category term="${escapeXml(story.product)}"/></entry>` }).join('')}</feed>\n`
+<feed xmlns="http://www.w3.org/2005/Atom"><title>${escapeXml(BRAND_NAME)}</title><subtitle>Specialist finance reporting, interpreted with evidence links.</subtitle><id>${SITE_ORIGIN}/</id><author><name>${escapeXml(BRAND_NAME)}</name><uri>${SITE_ORIGIN}/</uri></author><link rel="alternate" type="text/html" href="${SITE_ORIGIN}/"/><link rel="self" type="application/atom+xml" href="${SITE_ORIGIN}/feed.xml"/><updated>${escapeXml(updated)}</updated>${stories.map((story) => { const interpretation = buildInterpretation(story, consumerCopy?.[story.id]); const entryUpdated = storyUpdatedIso(story); const entryContent = buildAtomEntryContent(story, interpretation); return `<entry><id>${escapeXml(story.id)}</id><title>${escapeXml(story.title)}</title><link rel="alternate" type="text/html" href="${escapeXml(publicStoryUrl(story))}"/>${interpretation ? `<link rel="related" href="${escapeXml(story.url)}" title="Original ${escapeXml(productLabel(story.product))} record"/>` : ''}<published>${escapeXml(isoDate(story.published))}</published><updated>${escapeXml(entryUpdated)}</updated><summary>${escapeXml(interpretation?.inEnglish || story.dek)}</summary><content type="text">${escapeXml(entryContent)}</content><category term="${interpretation ? 'interpreted' : 'myquant-analysis'}"/><category term="${escapeXml(story.product)}"/></entry>` }).join('')}</feed>\n`
 }
 
 function renderRobots() {

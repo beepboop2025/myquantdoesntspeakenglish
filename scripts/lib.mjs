@@ -1744,3 +1744,76 @@ export function buildCommitteeNote(record) {
     sourceShortTag: '',
   }
 }
+
+/**
+ * Compute the effective RFC 3339 / ISO-8601 updated timestamp for a published
+ * story across its publication clock, any recorded metadata corrections, any
+ * editorial content notice, and its knowledge clock. Never returns earlier than
+ * the story's publication timestamp so standards-based Atom and JSON Feed
+ * clients detect material corrections in place without creating duplicates.
+ */
+export function storyUpdatedIso(story) {
+  const candidates = [
+    story?.published,
+    story?.knowledgeTime,
+    story?.contentNotice?.effectiveAt,
+    ...array(story?.corrections).map((entry) => entry?.correctedAt),
+  ]
+    .map((value) => Date.parse(value))
+    .filter((ms) => Number.isFinite(ms))
+  if (!candidates.length) return new Date(0).toISOString()
+  return new Date(Math.max(...candidates)).toISOString()
+}
+
+/**
+ * Build plain-text Atom <content type="text"> so feed subscribers receive the
+ * plain-English reading, exact key figure, comparison, recorded corrections,
+ * verbatim caveat, and labeled source URL directly in standards-based clients.
+ */
+export function buildAtomEntryContent(story, interpretation = null) {
+  if (interpretation) {
+    const source = interpretation.source || {}
+    const sourceFmt = describeSourceFormat(source.url)
+    const corrections = array(interpretation.corrections)
+    const lines = [
+      interpretation.inEnglish,
+      ...(interpretation.keyNumber ? [`Key figure: ${interpretation.keyNumber.value} (${interpretation.keyNumber.label})`] : []),
+      ...(interpretation.analysis?.whatChanged ? [`What changed: ${interpretation.analysis.whatChanged}`] : []),
+      ...corrections.map((correction) => {
+        const fields = array(correction.fields).join(', ')
+        return `Metadata correction recorded (${formatCorrectionRecordedAt(correction.correctedAt)}${fields ? `; fields: ${fields}` : ''}): ${correction.note}`
+      }),
+      ...(interpretation.contentNotice
+        ? [`Editorial notice (${interpretation.contentNotice.status}, effective ${formatCommitteeClock(interpretation.contentNotice.effectiveAt)}): ${interpretation.contentNotice.summary}`]
+        : []),
+      `Captured-edition clocks: published ${formatCommitteeClock(interpretation.publishedAt)} | event ${formatCommitteeClock(interpretation.evidence?.eventTime)} | knowledge ${formatCommitteeClock(interpretation.evidence?.knowledgeTime)}`,
+      ...(sourceFmt.isMutableDatedJson
+        ? [`Note: The date-based JSON URL serves the latest ${source.label || 'upstream'} edition for that date and may reflect a later upstream revision than this captured edition.`]
+        : sourceFmt.isLiveRollingBoard
+          ? [`Note: The ${source.label || 'upstream'} desk URL opens a live rolling board without a static archive.`]
+          : []),
+      `Caveat / boundary: ${interpretation.uncertainty}`,
+      `Original source (${source.label || 'Source'}${sourceFmt.detailSuffix}): ${source.url}`,
+    ]
+    return lines.join('\n\n')
+  }
+
+  const article = story?.article || {}
+  const limitation = array(article.limitations).length
+    ? article.limitations.join(' ')
+    : (story?.limitation || '')
+  const sources = array(article.sources)
+  const lines = [
+    article.dek || story?.dek || '',
+    ...(article.original_contribution ? [`What this adds: ${article.original_contribution}`] : []),
+    ...(story?.contentNotice
+      ? [`Editorial notice (${story.contentNotice.status}, effective ${formatCommitteeClock(story.contentNotice.effectiveAt)}): ${story.contentNotice.summary}`]
+      : []),
+    `Clocks: published ${formatCommitteeClock(article.published_at || story?.published)} | event ${formatCommitteeClock(story?.eventTime)} | knowledge ${formatCommitteeClock(story?.knowledgeTime)}`,
+    ...(limitation ? [`Caveat / boundary: ${limitation}`] : []),
+    ...(sources.length
+      ? [`Primary sources:\n${sources.map((src) => `- ${src.label}${src.release_id ? ` [${src.release_id}]` : ''}: ${src.url}`).join('\n')}`]
+      : []),
+  ].filter(Boolean)
+  return lines.join('\n\n')
+}

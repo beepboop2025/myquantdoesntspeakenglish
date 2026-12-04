@@ -70,7 +70,28 @@
     })
   }
 
+  function initCopyUrlButtons() {
+    Array.from(document.querySelectorAll('[data-copy-url]')).forEach(function (button) {
+      button.addEventListener('click', function () {
+        const url = button.dataset.copyUrl || ''
+        const label = button.dataset.copyLabel || 'feed URL'
+        const statusNode = button.parentElement?.querySelector?.('[data-copy-status]') || null
+        if (!url) return
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(url).then(function () {
+            if (statusNode) statusNode.textContent = 'Copied ' + label + ': ' + url
+          }, function () {
+            if (statusNode) statusNode.textContent = label + ': ' + url
+          })
+        } else if (statusNode) {
+          statusNode.textContent = label + ': ' + url
+        }
+      })
+    })
+  }
+
   initCommitteeNote()
+  initCopyUrlButtons()
 
   const wire = document.getElementById('wire')
   if (!wire) return
