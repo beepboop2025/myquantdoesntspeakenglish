@@ -909,12 +909,12 @@ function renderAdvertise() {
         <div class="advertise-contact" aria-labelledby="advertise-contact-title">
           <p class="advertise-contact__label" id="advertise-contact-title">Direct commercial contact: <code id="advertiseEmail">${escapeHtml(card.commercialEmail)}</code></p>
           <div class="advertise-contact__actions">
-            <a class="big-cta" href="${escapeHtml(card.mailtoHref)}">Email ${escapeHtml(card.commercialEmail)} →</a>
-            <button type="button" class="advertise-btn" data-copy-url="${escapeHtml(card.commercialEmail)}" data-copy-label="commercial email">Copy email address</button>
+            <a class="big-cta" href="${escapeHtml(card.mailtoHref)}">Email us →</a>
+            <button type="button" class="advertise-btn" data-copy-url="${escapeHtml(card.commercialEmail)}" data-copy-label="commercial email" data-copy-short="true">Copy address</button>
             <a class="advertise-btn advertise-btn--ghost" href="#media-card">Forwardable media card ↓</a>
             <span class="advertise-status" data-copy-status role="status" aria-live="polite"></span>
           </div>
-          <p class="advertise-contact__note">Using corporate webmail or no default mail client? Copy <code>${escapeHtml(card.commercialEmail)}</code> directly or use the forwardable media card and inquiry template below. No forms, cookies, or lead trackers.</p>
+          <p class="advertise-contact__note">Using corporate webmail or no default mail client? Copy the address above or use the forwardable media card and inquiry template below. ${escapeHtml(card.pricingLine)}</p>
         </div>
       </section>
       <section class="ad-principles">
@@ -926,8 +926,9 @@ function renderAdvertise() {
         <p class="eyebrow">LAUNCH INVENTORY</p>
         <h2 id="placements-title">Two placements. Both visible. Neither sticky.</h2>
         <div>
-          ${card.placements.map((placement) => `<article><b>${escapeHtml(placement.code)}</b><p>${escapeHtml(placement.location)}</p><span>${escapeHtml(placement.displayDimensions)}</span><p class="placements__policy">${escapeHtml(placement.delivery)}</p></article>`).join('')}
+          ${card.placements.map((placement) => `<article><b>${escapeHtml(placement.code)}</b><p>${escapeHtml(placement.location)}</p><span>${escapeHtml(placement.displayDimensions)}</span></article>`).join('')}
         </div>
+        <p class="placements__shared">${escapeHtml(card.sharedPlacementRule)}</p>
       </section>
       <section class="media-card" id="media-card" aria-labelledby="media-card-title">
         <div class="media-card__head">
@@ -935,22 +936,50 @@ function renderAdvertise() {
             <p class="eyebrow">FORWARDABLE MEDIA CARD / NO TRACKERS</p>
             <h2 id="media-card-title">Forward the specs internally without a sales deck.</h2>
           </div>
-          <p class="media-card__intro">Copies locally in your browser with zero network calls. Includes the two published placements, sponsorship firewall rules, privacy boundary, and direct email contact. No rate sheet, audience counts, bookings, or guarantees are invented here.</p>
+          <p class="media-card__intro">Copy the plain-text or Markdown media card, copy a webmail inquiry draft, or save a one-page PDF. ${escapeHtml(card.pricingLine)}</p>
         </div>
         <div class="media-card__actions">
           <button type="button" class="media-card__btn" data-copy-media-card="plain">Copy media card</button>
           <button type="button" class="media-card__btn" data-copy-media-card="markdown">Copy Markdown</button>
-          <button type="button" class="media-card__btn" data-copy-media-card="inquiry">Copy webmail inquiry draft</button>
-          <button type="button" class="media-card__btn media-card__btn--accent" data-copy-url="${escapeHtml(card.commercialEmail)}" data-copy-label="commercial email">Copy ${escapeHtml(card.commercialEmail)}</button>
+          <button type="button" class="media-card__btn" data-copy-media-card="inquiry">Copy inquiry draft</button>
+          <button type="button" class="media-card__btn media-card__btn--accent" data-copy-url="${escapeHtml(card.commercialEmail)}" data-copy-label="commercial email" data-copy-short="true">Copy address</button>
           <button type="button" class="media-card__btn" data-print-media-card>Print / save PDF</button>
           <span class="media-card__status" id="mediaCardStatus" data-copy-status role="status" aria-live="polite"></span>
         </div>
-        <pre class="media-card__text" id="mediaCardPlain">${escapeHtml(card.plainText)}</pre>
-        <details class="media-card__inquiry" id="mediaCardInquiryDetails">
-          <summary>View ready-to-paste webmail inquiry template</summary>
+        <details class="media-card__disclosure" id="mediaCardPlainDetails">
+          <summary>Preview full forwardable media card</summary>
+          <pre class="media-card__text" id="mediaCardPlain">${escapeHtml(card.plainText)}</pre>
+        </details>
+        <details class="media-card__disclosure" id="mediaCardInquiryDetails">
+          <summary>View webmail inquiry template</summary>
           <pre class="media-card__text media-card__text--inquiry" id="mediaCardInquiry">${escapeHtml(card.inquiryTemplate)}</pre>
         </details>
         <script id="mediaCardData" type="application/json">${payload}</script>
+      </section>
+      <section class="sponsor-print-card" id="sponsorPrintCard" aria-label="Printable sponsor media card">
+        <header class="sponsor-print-card__head">
+          <p class="sponsor-print-card__eyebrow">SPONSOR MEDIA CARD</p>
+          <h2>${escapeHtml(BRAND_NAME)}</h2>
+          <p class="sponsor-print-card__urls">${escapeHtml(SITE_ORIGIN)}/ · Media card: ${escapeHtml(canonical)}</p>
+        </header>
+        <p class="sponsor-print-card__scope">Plain-English interpretations of three direct specialist evidence desks (Seiche for US dollar funding, LiquiLens for institution-level public records, and Undertow for market liquidity and exits) plus independently sourced house analysis (MyQuant Analysis), with source links, clocks, and boundaries attached. Coverage: ${escapeHtml(SITE_ORIGIN)}/coverage · Editorial standards: ${escapeHtml(SITE_ORIGIN)}/editorial</p>
+        <h3>Launch inventory</h3>
+        <div class="sponsor-print-card__slots">
+          ${card.placements.map((placement) => `<article><b>${escapeHtml(placement.code)}</b><p>${escapeHtml(placement.location)}</p><span>${escapeHtml(placement.displayDimensions)}</span></article>`).join('')}
+        </div>
+        <p class="sponsor-print-card__shared">${escapeHtml(card.sharedPlacementRule)}</p>
+        <h3>Sponsorship firewall and privacy</h3>
+        <ul class="sponsor-print-card__rules">
+          <li><strong>Clearly labelled:</strong> Every paid placement says advertisement; native camouflage and unlabeled advertorial are excluded.</li>
+          <li><strong>Evidence firewall:</strong> Sponsors cannot buy a finding, ranking, omission, source choice, or softened limitation.</li>
+          <li><strong>Excluded categories:</strong> No investment solicitation, illegal products, deceptive returns ("guaranteed alpha"), or unlabeled advertorial.</li>
+          <li><strong>Privacy boundary:</strong> Zero cookies, zero client-side analytics, and zero third-party ad scripts or tracking pixels (<code>connect-src 'none'</code>; ${escapeHtml(SITE_ORIGIN)}/privacy).</li>
+        </ul>
+        <div class="sponsor-print-card__contact">
+          <p><strong>Direct commercial contact:</strong> <code>${escapeHtml(card.commercialEmail)}</code></p>
+          <p><strong>Suggested subject:</strong> ${escapeHtml(card.defaultSubject)}</p>
+          <p>${escapeHtml(card.pricingLine)} Include your organization/product, placement A or B, proposed window, destination URL, and a brief summary of the offer.</p>
+        </div>
       </section>
     </main>
     <footer><p>No investment solicitation, illegal products, deceptive returns, or unlabeled advertorial.</p><p><a href="/">Back to the wire</a> · <a href="/editorial">Editorial standards</a> · <a href="/coverage">Coverage</a> · <a href="/privacy">Privacy</a> · <a href="/support">Support</a></p></footer>

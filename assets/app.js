@@ -95,9 +95,14 @@
       payload = null
     }
     const plainNode = document.getElementById('mediaCardPlain')
+    const plainDetails = document.getElementById('mediaCardPlainDetails')
     const inquiryNode = document.getElementById('mediaCardInquiry')
     const inquiryDetails = document.getElementById('mediaCardInquiryDetails')
     const statusNode = document.getElementById('mediaCardStatus')
+
+    if (plainDetails && typeof window.innerWidth === 'number' && window.innerWidth > 860) {
+      plainDetails.open = true
+    }
 
     function setCardStatus(message) {
       if (statusNode) statusNode.textContent = message
@@ -107,20 +112,21 @@
       button.addEventListener('click', function () {
         const mode = button.dataset.copyMediaCard
         const key = mode === 'markdown' ? 'markdown' : mode === 'inquiry' ? 'inquiryTemplate' : 'plainText'
-        const label = mode === 'markdown' ? 'Markdown media card' : mode === 'inquiry' ? 'webmail inquiry draft' : 'media card'
+        const label = mode === 'markdown' ? 'Markdown media card' : mode === 'inquiry' ? 'inquiry draft' : 'media card'
         const fallbackNode = mode === 'inquiry' ? inquiryNode : plainNode
+        const fallbackDetails = mode === 'inquiry' ? inquiryDetails : plainDetails
         const text = (payload && typeof payload[key] === 'string' && payload[key]) || fallbackNode?.textContent || ''
         if (!text) return
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
           navigator.clipboard.writeText(text).then(function () {
-            setCardStatus('Copied ' + label + ' locally (zero network calls).')
+            setCardStatus('Copied ' + label)
           }, function () {
-            if (mode === 'inquiry' && inquiryDetails) inquiryDetails.open = true
+            if (fallbackDetails) fallbackDetails.open = true
             selectElementText(fallbackNode)
             setCardStatus('Clipboard blocked; selected the ' + label + ' below for manual copy.')
           })
         } else {
-          if (mode === 'inquiry' && inquiryDetails) inquiryDetails.open = true
+          if (fallbackDetails) fallbackDetails.open = true
           selectElementText(fallbackNode)
           setCardStatus('Clipboard unavailable; selected the ' + label + ' below for manual copy.')
         }
@@ -137,16 +143,17 @@
       button.addEventListener('click', function () {
         const url = button.dataset.copyUrl || ''
         const label = button.dataset.copyLabel || 'feed URL'
+        const shortStatus = button.dataset.copyShort === 'true'
         const statusNode = button.parentElement?.querySelector?.('[data-copy-status]') || null
         if (!url) return
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
           navigator.clipboard.writeText(url).then(function () {
-            if (statusNode) statusNode.textContent = 'Copied ' + label + ': ' + url
+            if (statusNode) statusNode.textContent = shortStatus ? 'Copied' : 'Copied ' + label + ': ' + url
           }, function () {
-            if (statusNode) statusNode.textContent = 'Copy manually (' + label + '): ' + url
+            if (statusNode) statusNode.textContent = 'Copy manually: ' + url
           })
         } else if (statusNode) {
-          statusNode.textContent = 'Copy manually (' + label + '): ' + url
+          statusNode.textContent = 'Copy manually: ' + url
         }
       })
     })

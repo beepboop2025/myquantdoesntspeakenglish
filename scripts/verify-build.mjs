@@ -93,13 +93,18 @@ if ((followPage.match(/rel="noopener noreferrer"/g) || []).length !== 6) {
 }
 for (const required of [
   '<code id="advertiseEmail">mrinal@liquilens.in</code>',
+  'Email us →',
+  'Copy address',
   'data-copy-url="mrinal@liquilens.in"',
+  'Email us for current availability and pricing.',
   'A / THE INTERMISSION',
   'Desktop 1200×180 · mobile 680×240',
   'B / THE LAST WORD',
   'Desktop 600×300 · mobile 680×300',
+  'id="mediaCardPlainDetails"',
   'id="mediaCardPlain"',
   'id="mediaCardInquiry"',
+  'id="sponsorPrintCard"',
   'data-copy-media-card="plain"',
   'data-copy-media-card="markdown"',
   'data-copy-media-card="inquiry"',
@@ -108,8 +113,8 @@ for (const required of [
 ]) {
   if (!advertisePage.includes(required)) throw new Error(`advertise media card omits ${required}`)
 }
-if (/(?:\$\d|\bCPM\b|\bUSD\b|monthly readers|pageviews|calendly|book a call)/i.test(advertisePage)) {
-  throw new Error('advertise page introduced unverified rate, audience count, or booking copy')
+if (/(?:\$\d|\bCPM\b|\bUSD\b|monthly readers|pageviews|calendly|book a call|invented here)/i.test(advertisePage)) {
+  throw new Error('advertise page introduced unverified rate, audience count, booking, or internal meta copy')
 }
 
 const appliesToSite = (entry) => Array.isArray(entry?.channels)
