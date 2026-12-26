@@ -1,0 +1,23 @@
+{
+  "schema": "mqdnse.operator-profile.v1",
+  "status": "DRAFT",
+  "legalName": "LIQUILENS PRIVATE LIMITED",
+  "publicBrandName": "my quant doesn’t speak english",
+  "entityType": "Private limited company",
+  "registrationNumber": "U62011RJ2026PTC116792",
+  "registeredAddress": {
+    "line1": "A-86, Tapovan Vihar",
+    "line2": "Jagatpura",
+    "city": "Jaipur",
+    "region": "Rajasthan",
+    "postalCode": "302017",
+    "country": "India"
+  },
+  "privacyEmail": "mrinal@liquilens.in",
+  "supportEmail": "mrinal@liquilens.in",
+  "grievanceContact": {
+    "name": "Mrinal Singh Meena",
+    "title": "Founder and Director",
+    "email": "mrinal@liquilens.in"
+  }
+}

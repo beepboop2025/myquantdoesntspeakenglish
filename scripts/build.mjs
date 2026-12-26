@@ -40,6 +40,7 @@ const publicationApprovalsPath = join(root, 'data', 'publication-approvals.json'
 const contentStatusPath = join(root, 'data', 'content-status.json')
 const releasePolicyPath = join(root, 'data', 'release-policy.json')
 const fleetRegistryPath = join(root, 'data', 'fleet-registry.json')
+const operatorProfilePath = join(root, 'data', 'operator-profile.json')
 const BRAND_NAME = 'my quant doesn’t speak english'
 const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`
 const WEBSITE_ID = `${SITE_ORIGIN}/#website`
@@ -59,6 +60,45 @@ const shortDate = (value) => new Intl.DateTimeFormat('en-GB', {
 
 async function readJson(path) {
   return JSON.parse(await readFile(path, 'utf8'))
+}
+
+// The company that runs the site. Every page names it from this one record.
+const OPERATOR = await loadOperator()
+const COMPANY_LINE = `${escapeHtml(BRAND_NAME)} is run by ${OPERATOR.legalName}, CIN ${OPERATOR.registrationNumber}. Registered office: ${OPERATOR.office}. Questions and grievances: ${OPERATOR.contact}, <a href="mailto:${OPERATOR.email}">${OPERATOR.email}</a>.`
+const COMPANY_FOOTER = `<p class="company-line">${COMPANY_LINE}</p>`
+const SAME_COMPANY_LINE = `This site and the research products it draws on, LiquiLens, Seiche and Undertow, are run by the same company, ${OPERATOR.legalName}.`
+const RESEARCH_LINE = `Research and information only. Not investment advice, not a credit rating, not an offer to buy or sell anything. ${OPERATOR.legalName} is not registered with SEBI as a research analyst or investment adviser.`
+
+async function loadOperator() {
+  const profile = await readJson(operatorProfilePath)
+  const address = profile.registeredAddress || {}
+  const contact = profile.grievanceContact || {}
+  const required = {
+    legalName: profile.legalName,
+    registrationNumber: profile.registrationNumber,
+    'registeredAddress.line1': address.line1,
+    'registeredAddress.line2': address.line2,
+    'registeredAddress.city': address.city,
+    'registeredAddress.region': address.region,
+    'registeredAddress.postalCode': address.postalCode,
+    'registeredAddress.country': address.country,
+    'grievanceContact.name': contact.name,
+    'grievanceContact.title': contact.title,
+    'grievanceContact.email': contact.email,
+  }
+  const blank = Object.entries(required)
+    .filter(([, value]) => typeof value !== 'string' || !value.trim())
+    .map(([label]) => label)
+  if (profile.schema !== 'mqdnse.operator-profile.v1' || blank.length) {
+    throw new Error(`data/operator-profile.json: incomplete operator record (${blank.join(', ') || 'schema'})`)
+  }
+  return {
+    legalName: escapeHtml(profile.legalName),
+    registrationNumber: escapeHtml(profile.registrationNumber),
+    office: escapeHtml(`${address.line1}, ${address.line2}, ${address.city}, ${address.region} ${address.postalCode}, ${address.country}`),
+    contact: escapeHtml(`${contact.name}, ${contact.title}`),
+    email: escapeHtml(contact.email),
+  }
 }
 
 async function loadFleetRegistry() {
@@ -489,7 +529,7 @@ function renderCoverage(registry, cache, stories) {
       ${familyCards}
       <section class="coverage-group" aria-labelledby="coverage-network"><header><p class="eyebrow">EVIDENCE NETWORK / ${registry.networkProjects.length} ROUTE</p><h2 id="coverage-network">Separate public-interest evidence</h2></header><div>${networkCards}</div></section>
     </main>
-    <footer><p>General reporting and evidence routing—not personalised investment advice. A mapped project is not automatically an analysis source.</p><p><a href="/">Reading room</a> · <a href="/editorial">Editorial standards</a> · <a href="/corrections">Corrections</a></p></footer>
+    <footer><p>General reporting and evidence routing—not personalised investment advice. A mapped project is not automatically an analysis source.</p><p><a href="/">Reading room</a> · <a href="/editorial">Editorial standards</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>${COMPANY_FOOTER}</footer>
   </body></html>`
 }
 
@@ -683,7 +723,7 @@ function renderHome(stories, cache, consumerCopy, registry) {
       </div>
     </aside>
   </main>
-  <footer><p>General market reporting and plain-English explanations—not personalised investment advice or a transaction recommendation. Jokes are not evidence. Evidence is linked.</p><p><a href="/feed.xml">Atom</a> · <a href="/feed.json">JSON Feed</a> · <a href="/editorial">Editorial standards</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a> · <a href="/support">Support</a> · <a href="/accessibility">Accessibility</a></p></footer>
+  <footer><p>General market reporting and plain-English explanations—not personalised investment advice or a transaction recommendation. Jokes are not evidence. Evidence is linked.</p><p><a href="/feed.xml">Atom</a> · <a href="/feed.json">JSON Feed</a> · <a href="/editorial">Editorial standards</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/support">Support</a> · <a href="/accessibility">Accessibility</a></p>${COMPANY_FOOTER}</footer>
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>
   <script src="/assets/app.js" defer></script>
 </body></html>`
@@ -789,11 +829,11 @@ function renderArticle(story, neighbor = null) {
       ${newsLedger}
       <div class="article-body">${article.sections.map((section) => `<section><h2>${escapeHtml(section.heading)}</h2>${section.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>`).join('')}</div>
       ${renderCommitteeNote(story)}
-      <aside class="source-box"><p class="eyebrow">OPEN TABS, NOT MYSTERY MEAT</p><h2>Sources</h2><ol>${article.sources.map((source) => `<li><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.label)} ↗</a>${source.release_id ? `<small>${escapeHtml(source.release_id)} · event record ${escapeHtml(preciseClock(source.event_time))}</small>` : ''}</li>`).join('')}</ol></aside>
+      <aside class="source-box"><p class="eyebrow">OPEN TABS, NOT MYSTERY MEAT</p><h2>Sources</h2><ol>${article.sources.map((source) => `<li><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.label)} ↗</a>${source.release_id ? `<small>${escapeHtml(source.release_id)} · event record ${escapeHtml(preciseClock(source.event_time))}</small>` : ''}</li>`).join('')}</ol><p class="same-company">${SAME_COMPANY_LINE}</p></aside>
       ${renderBriefingSubscribe()}
       ${renderStorySequence(neighbor)}
     </main>
-    <footer><p>General market reporting and plain-English explanations, not personalised investment advice or a transaction recommendation. Jokes are not evidence. Evidence is linked.</p><p><a href="/">Back to the wire</a> · <a href="/follow">Follow</a> · <a href="/feed.xml">Atom</a> · <a href="/feed.json">JSON Feed</a> · <a href="/editorial">Editorial standards</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a></p></footer>
+    <footer><p>General market reporting and plain-English explanations, not personalised investment advice or a transaction recommendation. Jokes are not evidence. Evidence is linked.</p><p><a href="/">Back to the wire</a> · <a href="/follow">Follow</a> · <a href="/feed.xml">Atom</a> · <a href="/feed.json">JSON Feed</a> · <a href="/editorial">Editorial standards</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>${COMPANY_FOOTER}</footer>
     <script type="application/ld+json">${JSON.stringify(articleSchema).replaceAll('<', '\\u003c')}</script>
     <script src="/assets/app.js" defer></script>
   </body></html>`
@@ -870,11 +910,11 @@ function renderInterpretation(interpretation, neighbor = null) {
       <aside class="mental-model"><p class="eyebrow">MENTAL MODEL / NOT A NEW CLAIM</p><h2>Picture it this way</h2><p>${escapeHtml(interpretation.mentalModel)}</p></aside>
       <aside class="article-boundary interpretation-clocks"><b>Analysis gate</b><p>${escapeHtml(interpretation.analysis.qualityGate)}</p><b>Copy method</b><p>${escapeHtml(interpretation.analysis.copyMethod.replaceAll('_', ' ').toLowerCase())}</p><b>Evidence status</b><p>${escapeHtml(interpretation.evidence.status)}</p><b>Event clock</b><p>${escapeHtml(displayClock(interpretation.evidence.eventTime))}</p><b>Knowledge clock</b><p>${escapeHtml(displayClock(interpretation.evidence.knowledgeTime))}</p><b>What the source adds</b><p>${escapeHtml(interpretation.evidence.contribution)}</p></aside>
       ${renderCommitteeNote(interpretation)}
-      <aside class="source-box"><p class="eyebrow">ORIGINAL REPORTING</p><h2>${escapeHtml(source.label)}</h2><p>This interpretation preserves source record <code>${escapeHtml(source.id)}</code> and its evidence boundary. Normalized-record digest (selected normalized feed fields only; excludes published/knowledge clocks, this note, and original file): <code>${escapeHtml(source.fingerprint)}</code>.</p><p class="source-box__url">Canonical URL: <code>${escapeHtml(source.url)}</code></p><p><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sourceBoxLinkLabel)}</a></p></aside>
+      <aside class="source-box"><p class="eyebrow">ORIGINAL REPORTING</p><h2>${escapeHtml(source.label)}</h2><p>This interpretation preserves source record <code>${escapeHtml(source.id)}</code> and its evidence boundary. Normalized-record digest (selected normalized feed fields only; excludes published/knowledge clocks, this note, and original file): <code>${escapeHtml(source.fingerprint)}</code>.</p><p class="source-box__url">Canonical URL: <code>${escapeHtml(source.url)}</code></p><p><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(sourceBoxLinkLabel)}</a></p><p class="same-company">${SAME_COMPANY_LINE}</p></aside>
       ${renderBriefingSubscribe()}
       ${renderStorySequence(neighbor)}
     </main>
-    <footer><p>Interpreted specialist reporting, not personalised investment advice or a transaction recommendation. The original claim and caveat remain linked.</p><p><a href="/">All articles</a> · <a href="/follow">Follow</a> · <a href="/feed.xml">Atom</a> · <a href="/feed.json">JSON Feed</a> · <a href="/editorial">Editorial standards</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a></p></footer>
+    <footer><p>Interpreted specialist reporting, not personalised investment advice or a transaction recommendation. The original claim and caveat remain linked.</p><p><a href="/">All articles</a> · <a href="/follow">Follow</a> · <a href="/feed.xml">Atom</a> · <a href="/feed.json">JSON Feed</a> · <a href="/editorial">Editorial standards</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>${COMPANY_FOOTER}</footer>
     <script type="application/ld+json">${JSON.stringify(articleSchema).replaceAll('<', '\\u003c')}</script>
     <script src="/assets/app.js" defer></script>
   </body></html>`
@@ -915,6 +955,7 @@ function renderAdvertise() {
             <span class="advertise-status" data-copy-status role="status" aria-live="polite"></span>
           </div>
           <p class="advertise-contact__note">Using corporate webmail or no default mail client? Copy the address above or use the forwardable media card and inquiry template below. ${escapeHtml(card.pricingLine)}</p>
+          <p class="advertise-contact__note">${SAME_COMPANY_LINE}</p>
         </div>
       </section>
       <section class="ad-principles">
@@ -982,7 +1023,7 @@ function renderAdvertise() {
         </div>
       </section>
     </main>
-    <footer><p>No investment solicitation, illegal products, deceptive returns, or unlabeled advertorial.</p><p><a href="/">Back to the wire</a> · <a href="/editorial">Editorial standards</a> · <a href="/coverage">Coverage</a> · <a href="/privacy">Privacy</a> · <a href="/support">Support</a></p></footer>
+    <footer><p>No investment solicitation, illegal products, deceptive returns, or unlabeled advertorial.</p><p><a href="/">Back to the wire</a> · <a href="/editorial">Editorial standards</a> · <a href="/coverage">Coverage</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/support">Support</a></p>${COMPANY_FOOTER}</footer>
     <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>
     <script src="/assets/app.js" defer></script>
   </body></html>`
@@ -1007,7 +1048,7 @@ function renderInfoPage({ slug, eyebrow, title, dek, sections }) {
       <header><p class="eyebrow">${escapeHtml(eyebrow)}</p><h1>${escapeHtml(title)}</h1><p>${escapeHtml(dek)}</p></header>
       <div class="info-sections">${sections.map((section) => `<section><h2>${escapeHtml(section.heading)}</h2>${section.paragraphs.map((paragraph) => `<p>${paragraph}</p>`).join('')}</section>`).join('')}</div>
     </main>
-    <footer><p>General market reporting and plain-English explanations—not personalised investment advice or a transaction recommendation.</p><p><a href="/">Home</a> · <a href="/editorial">Editorial standards</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a> · <a href="/support">Support</a> · <a href="/accessibility">Accessibility</a> · <a href="/security">Security</a></p></footer>
+    <footer><p>General market reporting and plain-English explanations—not personalised investment advice or a transaction recommendation.</p><p><a href="/">Home</a> · <a href="/editorial">Editorial standards</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/support">Support</a> · <a href="/accessibility">Accessibility</a> · <a href="/security">Security</a></p>${COMPANY_FOOTER}</footer>
     <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>
     <script src="/assets/app.js" defer></script>
   </body></html>`
@@ -1114,7 +1155,7 @@ function renderFollow(deskSummaries = []) {
         <a href="https://t.me/LiquidityLabDesk" target="_blank" rel="noopener noreferrer">Follow Liquidity Lab Desk ↗</a>
       </aside>
     </main>
-    <footer><p>General market reporting and evidence briefings—not personalised investment advice or a transaction recommendation.</p><p><a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/support">Support</a></p></footer>
+    <footer><p>General market reporting and evidence briefings—not personalised investment advice or a transaction recommendation.</p><p><a href="/">Home</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/support">Support</a></p>${COMPANY_FOOTER}</footer>
     <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>
     <script src="/assets/app.js" defer></script>
   </body></html>`
@@ -1123,12 +1164,13 @@ function renderFollow(deskSummaries = []) {
 function renderPrivacy() {
   return renderInfoPage({
     slug: 'privacy',
-    eyebrow: 'PLAIN-ENGLISH PRIVACY NOTE / EFFECTIVE 13 AUG 2026',
+    eyebrow: 'PLAIN-ENGLISH PRIVACY NOTE / EFFECTIVE 26 DEC 2026',
     title: 'Your reading list is not our business model.',
     dek: `${BRAND_NAME} is designed to work without an account, advertising identifier, portfolio connection, or behavioural tracking profile.`,
     sections: [
       { heading: 'Who this covers', paragraphs: [
-        'This notice covers the public website, the app evidence feed, the iOS and Android app, and messages sent to the published support address. The legal operator/controller name and postal address must be added before public store release; that identity is an explicit release blocker, not a fact this page guesses.',
+        'This notice covers the public website, its feeds, API and MCP server, the iOS and Android app, and messages sent to the published support address.',
+        `${OPERATOR.legalName}, CIN ${OPERATOR.registrationNumber}, runs all of them. Registered office: ${OPERATOR.office}. The <a href="https://liquilens.in/privacy/">company’s privacy page</a> names the services that handle our mail.`,
       ] },
       { heading: 'What stays on your device', paragraphs: [
         'Stories you save and the topics you choose are stored locally on your device. If you use the website’s "Mark caught up" check-date control, that timestamp stays in your browser storage only and can be cleared anytime. We do not receive those choices. Removing the app or clearing browser storage removes that local copy.',
@@ -1138,7 +1180,7 @@ function renderPrivacy() {
         'The current app contains no advertising SDK, third-party analytics SDK, account system, location request, contacts access, portfolio import, or cross-app tracking.',
       ] },
       { heading: 'Website measurement and hosting logs', paragraphs: [
-        'The delivered website does not load a client-side Vercel Web Analytics or Speed Insights script, and it does not contact a third-party font service. The current Vercel project has no log drain configured. On the current Hobby plan, available runtime logs are viewable for one hour; Vercel may retain separate service, abuse-prevention, billing, or security records under its own notice and terms.',
+        'The delivered website does not load a client-side Vercel Web Analytics or Speed Insights script, and it does not contact a third-party font service. Vercel hosts the website, the feeds, the API and the MCP server. The code of the API and the MCP server writes no log of a request or of a search. Vercel keeps its own request logs for a limited time, during which we can view them, and may retain separate service, abuse-prevention, billing, or security records under its own notice and terms. Vercel is a United States company, so request information can be processed outside India.',
         'We use request information only to serve, secure, debug, and maintain the public service. We do not sell it, use it for cross-site advertising, or combine it with saved-story and topic choices, which remain on the device.',
       ] },
       { heading: 'Store and support data', paragraphs: [
@@ -1147,10 +1189,53 @@ function renderPrivacy() {
       ] },
       { heading: 'Links and sources', paragraphs: [
         'Source links open websites operated by cited publishers. Their privacy practices apply after you leave this app.',
+        'The Follow page links to Telegram bots and a Telegram channel. If you start a bot, Telegram and that bot receive the interaction, and the bot records the tag in the start link. The bots that keep records about you say what they keep when you send <code>/privacy</code>.',
       ] },
       { heading: 'Retention, questions, and requests', paragraphs: [
-        'There is no server-side app account to delete. Device data remains until you remove it, clear app storage, or uninstall, subject to operating-system backup behaviour. Routine support messages should be retained only as long as needed to resolve and secure the request; legal holds, complaints, and statutory records may require longer retention once the operator and launch territories are confirmed.',
-        'For access, correction, deletion, objection, or other privacy questions, email <a href="mailto:mrinal@liquilens.in?subject=my%20quant%20privacy">mrinal@liquilens.in</a>. The applicable rights, regulator contact, legal bases, international-transfer details, and final retention schedule will be completed for the approved launch territories before store release. If the data practices change, this page and the store disclosures will be updated before the new collection begins.',
+        'There is no server-side app account to delete. Device data remains until you remove it, clear app storage, or uninstall, subject to operating-system backup behaviour. Support messages are kept as ordinary correspondence until you ask us to delete them, unless a law requires us to keep them.',
+        'If the data practices change, this page and the store disclosures will be updated before the new collection begins.',
+      ] },
+      { heading: 'Your rights and how to complain', paragraphs: [
+        `${OPERATOR.legalName} decides how the personal data described on this page is used, which makes it the data fiduciary under India’s Digital Personal Data Protection Act, 2023.`,
+        `<strong>Grievance officer.</strong> ${OPERATOR.contact}. Write to <a href="mailto:${OPERATOR.email}?subject=Privacy">${OPERATOR.email}</a> with the subject Privacy.`,
+        '<strong>Your rights.</strong> You can ask what personal data we hold about you and how we use it. You can ask us to correct, complete, update or erase it, unless a law requires us to keep it. Where we rely on your consent, you can withdraw it as easily as you gave it. You can name someone to use these rights for you if you die or cannot act.',
+        '<strong>How long we take.</strong> We acknowledge within 7 days and resolve within 30 days. If you are not satisfied, you can complain to the Data Protection Board of India.',
+      ] },
+    ],
+  })
+}
+
+function renderTerms() {
+  return renderInfoPage({
+    slug: 'terms',
+    eyebrow: 'TERMS OF USE / EFFECTIVE 26 DEC 2026',
+    title: 'The small print, in regular print.',
+    dek: 'What this site is for, what you may do with it, and who answers for it.',
+    sections: [
+      { heading: 'Who runs this site', paragraphs: [
+        `${COMPANY_LINE} These terms cover the website, its feeds, its API and its MCP server.`,
+        SAME_COMPANY_LINE,
+      ] },
+      { heading: 'What this is, and is not', paragraphs: [
+        'The site explains published market research in plain language and publishes sourced analysis of its own. Every story links to its source and states its limit. Read the source before you rely on a detail.',
+        RESEARCH_LINE,
+        'A company or bank is named because a public record or a published reading names it. Nothing here is a prediction that an institution will fail.',
+      ] },
+      { heading: 'What you may do', paragraphs: [
+        'Read, link to and quote the stories, with credit to this site and to the source the story names. Subscribe to the <a href="/follow">open feeds</a>. Call the read-only API and MCP server. Keep the source link, the dates and the stated limit with anything you repeat.',
+        'The program code is under the <a href="https://github.com/beepboop2025/myquantdoesntspeakenglish/blob/main/LICENSE">MIT licence</a>. That licence does not cover the articles, the collected records, the images and videos, or the names and logos. The <a href="https://github.com/beepboop2025/myquantdoesntspeakenglish/blob/main/RIGHTS.md">rights note</a> says what each part allows. Source material keeps its own licence.',
+      ] },
+      { heading: 'What you may not do', paragraphs: [
+        'Do not present a story as a credit rating or as advice. Do not drop its source, date or limit. Do not disrupt the site, the API or the MCP server.',
+      ] },
+      { heading: 'Corrections and complaints', paragraphs: [
+        `Write to <a href="mailto:${OPERATOR.email}?subject=my%20quant%20correction%20request">${OPERATOR.email}</a> with the page address and what is wrong with it. ${OPERATOR.contact}, handles complaints. The <a href="/corrections">corrections page</a> says how a review works and lists the notices.`,
+      ] },
+      { heading: 'No guarantee', paragraphs: [
+        'The site is free and is provided as it is. Public data arrives late, gets revised and sometimes breaks. We do not promise that a page is complete, current or always available. As far as the law allows, we are not liable for a loss that comes from using the site. Nothing here limits a right that the law does not let us limit.',
+      ] },
+      { heading: 'Law, changes and privacy', paragraphs: [
+        'The laws of India govern these terms, and the courts at Jaipur, Rajasthan have jurisdiction. The date at the top changes when these terms change. The <a href="/privacy">privacy page</a> covers personal data.',
       ] },
     ],
   })
@@ -1185,6 +1270,7 @@ function renderEditorial() {
         'A challenged record can be corrected, retracted, superseded, or removed through the content-status ledger. The emergency stop remains available for the complete website archive.',
       ] },
       { heading: 'Conflicts and sponsorship', paragraphs: [
+        `${SAME_COMPANY_LINE} An interpretation on this site therefore explains work by the company that runs it.`,
         'Paid placements must be visibly labelled. A sponsor cannot buy a finding, ranking, omission, source choice, or softened limitation. Material interests and relationships relevant to a story must be checked and disclosed under the policy approved for the launch territory.',
       ] },
       { heading: 'Report a concern', paragraphs: [
@@ -1414,6 +1500,7 @@ MyQuant publishes two explicit lanes: Interpreted pages for source-published Sei
 - Editorial standard: ${SITE_ORIGIN}/editorial
 - Corrections: ${SITE_ORIGIN}/corrections
 - Privacy: ${SITE_ORIGIN}/privacy
+- Terms: ${SITE_ORIGIN}/terms
 - Every interpretation links to the canonical specialist record and preserves its evidence boundary.
 - MyQuant Analysis names its sources and original contribution separately.
 - General market reporting and plain-English explanations, not personalised investment advice or a transaction recommendation.
@@ -1507,6 +1594,7 @@ async function build() {
   await write(join(dist, 'follow', 'index.html'), renderFollow(deskSummaries))
   await write(join(dist, 'advertise', 'index.html'), renderAdvertise())
   await write(join(dist, 'privacy', 'index.html'), renderPrivacy())
+  await write(join(dist, 'terms', 'index.html'), renderTerms())
   await write(join(dist, 'support', 'index.html'), renderSupport())
   await write(join(dist, 'editorial', 'index.html'), renderEditorial())
   await write(join(dist, 'corrections', 'index.html'), renderCorrections(siteStatus.notices, stories))
@@ -1553,6 +1641,7 @@ async function build() {
     { loc: `${SITE_ORIGIN}/follow` },
     { loc: `${SITE_ORIGIN}/advertise` },
     { loc: `${SITE_ORIGIN}/privacy` },
+    { loc: `${SITE_ORIGIN}/terms` },
     { loc: `${SITE_ORIGIN}/support` },
     { loc: `${SITE_ORIGIN}/editorial` },
     { loc: `${SITE_ORIGIN}/corrections`, ...(latestCorrectionDate ? { lastmod: latestCorrectionDate } : {}) },
