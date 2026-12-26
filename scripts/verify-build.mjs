@@ -22,6 +22,7 @@ const requiredPages = [
   'follow/index.html',
   'advertise/index.html',
   'privacy/index.html',
+  'terms/index.html',
   'support/index.html',
   'editorial/index.html',
   'corrections/index.html',
@@ -40,12 +41,13 @@ const editorialReader = createEditorialFeedReader({
 })
 await editorialReader.latestStories({ limit: 20 })
 const atomFeed = await read('feed.xml')
-const [cache, appCopy, contentStatus, releasePolicy, fleetRegistry] = await Promise.all([
+const [cache, appCopy, contentStatus, releasePolicy, fleetRegistry, operator] = await Promise.all([
   readSourceJson('data/cache.json'),
   readSourceJson('data/app-copy.json'),
   readSourceJson('data/content-status.json'),
   readSourceJson('data/release-policy.json'),
   readSourceJson('data/fleet-registry.json'),
+  readSourceJson('data/operator-profile.json'),
 ])
 const houseNames = (await readdir(join(root, 'content'))).filter((name) => name.endsWith('.json'))
 const houseRecords = await Promise.all(houseNames.map((name) => readSourceJson(join('content', name))))
@@ -55,6 +57,9 @@ const coveragePage = pages[requiredPages.indexOf('coverage/index.html')]
 const followPage = pages[requiredPages.indexOf('follow/index.html')]
 const advertisePage = pages[requiredPages.indexOf('advertise/index.html')]
 const correctionsPage = pages[requiredPages.indexOf('corrections/index.html')]
+const privacyPage = pages[requiredPages.indexOf('privacy/index.html')]
+const editorialPage = pages[requiredPages.indexOf('editorial/index.html')]
+const sameCompanyLine = `LiquiLens, Seiche and Undertow, are run by the same company, ${operator.legalName}.`
 
 if (!/<meta name="google-site-verification" content="[A-Za-z0-9_-]+">/.test(homepage)) {
   throw new Error('homepage is missing Google Search Console ownership verification')
@@ -395,6 +400,12 @@ for (const story of expectedSourceRecords.filter((record) => record.corrections?
     throw new Error(`sitemap lastmod disagrees with correction clock for ${story.id}`)
   }
 }
+for (const [name, page] of [['advertise', advertisePage], ['editorial', editorialPage]]) {
+  if (!page.includes(sameCompanyLine)) throw new Error(`${name} page does not name the company behind its sources`)
+}
+if (!privacyPage.includes('Your rights and how to complain') || !privacyPage.includes(operator.grievanceContact.name)) {
+  throw new Error('privacy page omits the rights block or the grievance officer')
+}
 const htmlNames = (await readdir(dist, { recursive: true }))
   .filter((name) => name === 'index.html' || name.endsWith('/index.html'))
 for (const name of htmlNames) {
@@ -402,6 +413,22 @@ for (const name of htmlNames) {
   const canonical = page.match(/<link rel="canonical" href="([^"]+)">/)?.[1]
   const route = name === 'index.html' ? '/' : `/${name.replace(/\/index\.html$/, '')}`
   const expected = route === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${route}`
+  const footer = page.match(/<footer>[\s\S]*<\/footer>/)?.[0] || ''
+  for (const fact of [
+    operator.legalName,
+    `CIN ${operator.registrationNumber}`,
+    operator.registeredAddress.line1,
+    operator.registeredAddress.postalCode,
+    operator.grievanceContact.name,
+    operator.grievanceContact.email,
+    'href="/terms"',
+    'href="/privacy"',
+  ]) {
+    if (!footer.includes(fact)) throw new Error(`${name}: footer omits ${fact}`)
+  }
+  if (/^(?:articles|interpreted)\//.test(name) && !page.includes(sameCompanyLine)) {
+    throw new Error(`${name}: story does not name the company behind its sources`)
+  }
   if (canonical !== expected) throw new Error(`${name}: canonical ${canonical || 'missing'} does not match ${expected}`)
   if (!sitemap.includes(`<loc>${expected}</loc>`)) throw new Error(`${name}: canonical URL is absent from sitemap`)
 }
