@@ -1,7 +1,7 @@
 {
   "schema": "mqdnse.publication-holds.v1",
   "updatedAt": "2026-08-13T11:05:00Z",
-  "policy": "Mobile-channel holds remain recorded for any future app review. At the operator's direction, the SOURCE_PUBLISHED website archive does not apply these holds; source records, boundaries, corrections, and emergency controls remain preserved.",
+  "policy": "Mobile-channel holds remain recorded for any future app review. At the operator's direction, the SOURCE_PUBLISHED website archive applies only a story hold that names the site channel; source records, boundaries, corrections, and emergency controls remain preserved.",
   "products": {
     "liquilens": {
       "reasonCode": "PRODUCT_CLASSIFICATION_AND_NAMED_ISSUER_REVIEW",
@@ -29,6 +29,21 @@
       "reasonCode": "NAMED_ISSUER_RATIO_WITH_RISK_IMPLICATION",
       "reviewStatus": "COUNSEL_REQUIRED",
       "channels": ["app-feed"]
+    },
+    "liquilens-india-au-sfb-2025-2026-09-30": {
+      "reasonCode": "NAMED_ISSUER_RISK_RANKING",
+      "reviewStatus": "PENDING_REVIEW",
+      "channels": ["site", "app-feed"]
+    },
+    "liquilens-us-ndfi-34953-2026-09-30": {
+      "reasonCode": "NAMED_ISSUER_RATIO_WITH_RISK_IMPLICATION",
+      "reviewStatus": "PENDING_REVIEW",
+      "channels": ["site", "app-feed"]
+    },
+    "liquilens-us-screen-58665-2026-09-30": {
+      "reasonCode": "NAMED_ISSUER_RUN_RISK_RANKING",
+      "reviewStatus": "PENDING_REVIEW",
+      "channels": ["site", "app-feed"]
     },
     "liquilens-us-screen-58665-2026-03-31": {
       "reasonCode": "NAMED_ISSUER_RUN_RISK_RANKING",

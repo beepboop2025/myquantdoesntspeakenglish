@@ -41,13 +41,14 @@ const editorialReader = createEditorialFeedReader({
 })
 await editorialReader.latestStories({ limit: 20 })
 const atomFeed = await read('feed.xml')
-const [cache, appCopy, contentStatus, releasePolicy, fleetRegistry, operator] = await Promise.all([
+const [cache, appCopy, contentStatus, releasePolicy, fleetRegistry, operator, publicationHolds] = await Promise.all([
   readSourceJson('data/cache.json'),
   readSourceJson('data/app-copy.json'),
   readSourceJson('data/content-status.json'),
   readSourceJson('data/release-policy.json'),
   readSourceJson('data/fleet-registry.json'),
   readSourceJson('data/operator-profile.json'),
+  readSourceJson('data/publication-holds.json'),
 ])
 const houseNames = (await readdir(join(root, 'content'))).filter((name) => name.endsWith('.json'))
 const houseRecords = await Promise.all(houseNames.map((name) => readSourceJson(join('content', name))))
@@ -124,9 +125,11 @@ if (/(?:\$\d|\bCPM\b|\bUSD\b|monthly readers|pageviews|calendly|book a call|inve
 
 const appliesToSite = (entry) => Array.isArray(entry?.channels)
   && (entry.channels.includes('*') || entry.channels.includes('site'))
-const withdrawnIds = new Set(Object.entries(contentStatus.entries || {})
-  .filter(([, entry]) => appliesToSite(entry) && ['RETRACTED', 'SUPERSEDED'].includes(entry.status))
-  .map(([id]) => id))
+const withdrawnIds = new Set([
+  ...Object.entries(contentStatus.entries || {})
+    .filter(([, entry]) => appliesToSite(entry) && ['RETRACTED', 'SUPERSEDED'].includes(entry.status)),
+  ...Object.entries(publicationHolds.stories).filter(([, hold]) => appliesToSite(hold)),
+].map(([id]) => id))
 const expectedWebIds = [
   ...Object.values(cache.feeds || {}).flat()
     .filter((story) => story?.publicationStatus === 'PUBLISHED')
