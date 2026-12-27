@@ -1,6 +1,6 @@
 {
   "schema": "mqdnse.feed-cache.v2",
-  "syncedAt": "2026-12-27T02:17:40.019Z",
+  "syncedAt": "2026-12-27T08:17:43.277Z",
   "channels": {
     "liquilens-desk": [
       {
@@ -102,8 +102,8 @@
       {
         "id": "liquilens:case-file:abhyudaya-co-operative-bank",
         "product": "liquilens",
-        "title": "The action-zone lens flagged Abhyudaya Co-operative Bank; the funding lens did not",
-        "dek": "Action-zone lens: HIT, first flag 29 months before the recorded failure. Funding-fragility lens: MISS, with no pre-failure signal in this record.",
+        "title": "An alarm stood in the public figures of Abhyudaya Co-operative Bank from 15 September 2021 up to the event",
+        "dek": "Alarm in public figures: since 15 September 2021, up to the event. Action-zone lens: HIT, first flag 26 months before the event. Funding-fragility lens: MISS, no flag before the event.",
         "url": "https://liquilens.in/replay/abhyudaya-co-operative-bank/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
@@ -113,7 +113,7 @@
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
@@ -123,16 +123,16 @@
         },
         "outcomeWindow": {
           "end": "2023-11-24",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": false,
-        "fingerprint": "a5928720fa44105978ef1f56310ebe2187e939c3001170a4263537ca26decfe3"
+        "fingerprint": "af5e17aa3eca66ccfe172a7fd9f345263dadbf6df0c643242d907f184a67ba95"
       },
       {
         "id": "liquilens:case-file:altico",
         "product": "liquilens",
-        "title": "The funding lens flagged Altico; the action-zone lens missed it",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: HIT, first flag 27 months before the recorded failure.",
+        "title": "The public figures of Altico raised no alarm before the event",
+        "dek": "Alarm in public figures: none. Action-zone lens: MISS, no flag before the event. Funding-fragility lens: MISS, no flag before the event.",
         "url": "https://liquilens.in/replay/altico/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
@@ -142,65 +142,7 @@
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
-        "newsworthiness": null,
-        "articleType": "case_file",
-        "pointInTimeStatus": "RECONSTRUCTED_LATER",
-        "verdicts": {
-          "action_zone": "MISS",
-          "funding_fragility": "HIT"
-        },
-        "outcomeWindow": {
-          "end": "2019-09-12",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
-        },
-        "fraudMasked": false,
-        "fingerprint": "a8b2896e3fcf6201944fc8b459aee4964a0335ce3ba9ddf3c84627d088983ab1"
-      },
-      {
-        "id": "liquilens:case-file:ckp-co-operative-bank",
-        "product": "liquilens",
-        "title": "The action-zone lens missed CKP Co-operative Bank; the funding lens was not scoreable",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: VOID because the record was not scoreable on that lens.",
-        "url": "https://liquilens.in/replay/ckp-co-operative-bank/",
-        "beat": "historical-institution-replay",
-        "editorialClass": "case_file",
-        "publicationStatus": "PUBLISHED",
-        "published": "2026-08-09T20:27:48+05:30",
-        "eventTime": "2014-05-02",
-        "knowledgeTime": "2026-08-09T20:27:48+05:30",
-        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
-        "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
-        "newsworthiness": null,
-        "articleType": "case_file",
-        "pointInTimeStatus": "RECONSTRUCTED_LATER",
-        "verdicts": {
-          "action_zone": "MISS",
-          "funding_fragility": "VOID"
-        },
-        "outcomeWindow": {
-          "end": "2014-05-02",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
-        },
-        "fraudMasked": false,
-        "fingerprint": "a546b56cde57c5906ad36803214227d867a8bc3a369562a2997f9d4b4ff72ef1"
-      },
-      {
-        "id": "liquilens:case-file:first-leasing-company-of-india",
-        "product": "liquilens",
-        "title": "Both published LiquiLens lenses missed First Leasing Company of India",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: MISS, with no pre-failure signal in this record. The source marks the case fraud-masked; reported books may not carry the hidden distress, so misses remain visible and are not reclassified.",
-        "url": "https://liquilens.in/replay/first-leasing-company-of-india/",
-        "beat": "historical-institution-replay",
-        "editorialClass": "case_file",
-        "publicationStatus": "PUBLISHED",
-        "published": "2026-08-09T20:27:48+05:30",
-        "eventTime": "2013-12-02",
-        "knowledgeTime": "2026-08-09T20:27:48+05:30",
-        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
-        "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
@@ -209,46 +151,130 @@
           "funding_fragility": "MISS"
         },
         "outcomeWindow": {
-          "end": "2013-12-02",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "end": "2019-09-12",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
+        },
+        "fraudMasked": false,
+        "fingerprint": "26878225c3fc4252189aec0ad88f1ffef514a55514832fb5ce6f9d2e0389b008"
+      },
+      {
+        "id": "liquilens:case-file:ckp-co-operative-bank",
+        "product": "liquilens",
+        "title": "Too little about CKP Co-operative Bank is on file to judge what could be seen",
+        "dek": "Alarm in public figures: too little on file to judge. Action-zone lens: VOID because nothing could be read before the event. Funding-fragility lens: VOID because nothing could be read before the event.",
+        "url": "https://liquilens.in/replay/ckp-co-operative-bank/",
+        "beat": "historical-institution-replay",
+        "editorialClass": "case_file",
+        "publicationStatus": "PUBLISHED",
+        "published": "2026-08-09T20:27:48+05:30",
+        "eventTime": "2012-05-07",
+        "knowledgeTime": "2026-08-09T20:27:48+05:30",
+        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
+        "contribution": "historical_case_file · misses_included",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
+        "newsworthiness": null,
+        "articleType": "case_file",
+        "pointInTimeStatus": "RECONSTRUCTED_LATER",
+        "verdicts": {
+          "action_zone": "VOID",
+          "funding_fragility": "VOID"
+        },
+        "outcomeWindow": {
+          "end": "2012-05-07",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
+        },
+        "fraudMasked": false,
+        "fingerprint": "fe1e65d05724acd46c83e7e21a74d0a241fc1beda622bf98bb263500a09fa524"
+      },
+      {
+        "id": "liquilens:case-file:dhfl",
+        "product": "liquilens",
+        "title": "An alarm stood in the public figures of DHFL from 8 September 2011 up to the event",
+        "dek": "Alarm in public figures: since 8 September 2011, up to the event. The action-zone lens and the funding-fragility lens weren't run on this lender.",
+        "url": "https://liquilens.in/replay/dhfl/",
+        "beat": "historical-institution-replay",
+        "editorialClass": "case_file",
+        "publicationStatus": "PUBLISHED",
+        "published": "2026-12-27T00:00:00+05:30",
+        "eventTime": "2019-06-04",
+        "knowledgeTime": "2026-12-27T00:00:00+05:30",
+        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
+        "contribution": "historical_case_file · misses_included",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
+        "newsworthiness": null,
+        "articleType": "case_file",
+        "pointInTimeStatus": "RECONSTRUCTED_LATER",
+        "verdicts": {},
+        "outcomeWindow": {
+          "end": "2019-06-04",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
+        },
+        "fraudMasked": false,
+        "fingerprint": "408128f09d1842e46caad91f681360e38f7fe0138bd658971a129d4102b01df2"
+      },
+      {
+        "id": "liquilens:case-file:first-leasing-company-of-india",
+        "product": "liquilens",
+        "title": "The public figures of First Leasing Company of India raised no alarm before the event; more trouble came to light later",
+        "dek": "Alarm in public figures: none, more trouble came to light later than it had reported. Action-zone lens: MISS, no flag before the event. Funding-fragility lens: MISS, no flag before the event. More trouble came to light later than it had reported. Its figures are replayed as they were reported, and a miss stays a miss.",
+        "url": "https://liquilens.in/replay/first-leasing-company-of-india/",
+        "beat": "historical-institution-replay",
+        "editorialClass": "case_file",
+        "publicationStatus": "PUBLISHED",
+        "published": "2026-08-09T20:27:48+05:30",
+        "eventTime": "2013-09-13",
+        "knowledgeTime": "2026-08-09T20:27:48+05:30",
+        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
+        "contribution": "historical_case_file · misses_included",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
+        "newsworthiness": null,
+        "articleType": "case_file",
+        "pointInTimeStatus": "RECONSTRUCTED_LATER",
+        "verdicts": {
+          "action_zone": "MISS",
+          "funding_fragility": "MISS"
+        },
+        "outcomeWindow": {
+          "end": "2013-09-13",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": true,
-        "fingerprint": "50e25d5b99ec3a9a9109957bb0ff4492f80b9dc5f4170492b02da8e63a26ddf9"
+        "fingerprint": "2029ab483dbddf93d899857265265e089192845336be55e3ddac7963eef4ddf6"
       },
       {
         "id": "liquilens:case-file:global-trust-bank",
         "product": "liquilens",
-        "title": "The action-zone lens flagged Global Trust Bank; the funding lens did not",
-        "dek": "Action-zone lens: HIT, first flag 25 months before the recorded failure. Funding-fragility lens: VOID because the record was not scoreable on that lens. The source marks the case fraud-masked; reported books may not carry the hidden distress, so misses remain visible and are not reclassified.",
+        "title": "An alarm stood in the public figures of Global Trust Bank from 1 July 2002 up to the event",
+        "dek": "Alarm in public figures: since 1 July 2002, up to the event. Action-zone lens: HIT, first flag 46 months before the event. Funding-fragility lens: MISS, no flag before the event. More trouble came to light later than it had reported. Its figures are replayed as they were reported, and a miss stays a miss.",
         "url": "https://liquilens.in/replay/global-trust-bank/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
         "publicationStatus": "PUBLISHED",
         "published": "2026-08-09T20:27:48+05:30",
-        "eventTime": "2004-07-24",
+        "eventTime": "2002-10-01",
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
         "verdicts": {
           "action_zone": "HIT",
-          "funding_fragility": "VOID"
+          "funding_fragility": "MISS"
         },
         "outcomeWindow": {
-          "end": "2004-07-24",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "end": "2002-10-01",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": true,
-        "fingerprint": "fe6a2f4c04001881aa4e8cc12051f8e74c140c7040c24ee32de59c3716fb046d"
+        "fingerprint": "db6a49ad87203d83b004b75b395544af4d164767b30bd8711df32ac997fea50b"
       },
       {
         "id": "liquilens:case-file:ilfs",
         "product": "liquilens",
-        "title": "The funding lens flagged IL&FS; the action-zone lens missed it",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: HIT, first flag 38 months before the recorded failure. The source marks the case fraud-masked; reported books may not carry the hidden distress, so misses remain visible and are not reclassified.",
+        "title": "An alarm stood in the public figures of IL&FS from 21 April 2017 up to the event",
+        "dek": "Alarm in public figures: since 21 April 2017, up to the event. Action-zone lens: MISS, no flag before the event. Funding-fragility lens: HIT, first flag 16 months before the event. More trouble came to light later than it had reported. Its figures are replayed as they were reported, and a miss stays a miss.",
         "url": "https://liquilens.in/replay/ilfs/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
@@ -258,7 +284,7 @@
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
@@ -268,16 +294,42 @@
         },
         "outcomeWindow": {
           "end": "2018-08-28",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": true,
-        "fingerprint": "c07d7e368cbbb30c7e2b7c2560bc635be839cacc9d5205da6bda83d2507cba9a"
+        "fingerprint": "28dcd417c92d9c11f5e06a095d40020b66bd651eba266111d614d7f3464bf4dd"
+      },
+      {
+        "id": "liquilens:case-file:lakshmi-vilas-bank",
+        "product": "liquilens",
+        "title": "An alarm stood in the public figures of Lakshmi Vilas Bank from 28 May 2018 up to the event",
+        "dek": "Alarm in public figures: 11 November 1998 to 15 November 2000, then cleared; 15 November 2001 to 29 November 2004, then cleared; since 28 May 2018, up to the event. The action-zone lens and the funding-fragility lens weren't run on this lender.",
+        "url": "https://liquilens.in/replay/lakshmi-vilas-bank/",
+        "beat": "historical-institution-replay",
+        "editorialClass": "case_file",
+        "publicationStatus": "PUBLISHED",
+        "published": "2026-12-27T00:00:00+05:30",
+        "eventTime": "2020-11-17",
+        "knowledgeTime": "2026-12-27T00:00:00+05:30",
+        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
+        "contribution": "historical_case_file · misses_included",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
+        "newsworthiness": null,
+        "articleType": "case_file",
+        "pointInTimeStatus": "RECONSTRUCTED_LATER",
+        "verdicts": {},
+        "outcomeWindow": {
+          "end": "2020-11-17",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
+        },
+        "fraudMasked": false,
+        "fingerprint": "df0e19e23f11b847c706314fcd8030a71067301a227620b9ef498588c60ff2bd"
       },
       {
         "id": "liquilens:case-file:madhavpura-mercantile-co-operative-bank",
         "product": "liquilens",
-        "title": "The action-zone lens missed Madhavpura Mercantile Co-operative Bank; the funding lens was not scoreable",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: VOID because the record was not scoreable on that lens. The source marks the case fraud-masked; reported books may not carry the hidden distress, so misses remain visible and are not reclassified.",
+        "title": "Too little about Madhavpura Mercantile Co-operative Bank is on file to judge what could be seen",
+        "dek": "Alarm in public figures: too little on file to judge. Action-zone lens: VOID because nothing could be read before the event. Funding-fragility lens: VOID because nothing could be read before the event.",
         "url": "https://liquilens.in/replay/madhavpura-mercantile-co-operative-bank/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
@@ -287,55 +339,55 @@
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
         "verdicts": {
-          "action_zone": "MISS",
+          "action_zone": "VOID",
           "funding_fragility": "VOID"
         },
         "outcomeWindow": {
           "end": "2001-03-13",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": true,
-        "fingerprint": "3b97e5e866dc5506a03a111867e125d04c467a8f844695660b3980a74052c526"
+        "fingerprint": "3103177f34a6a3f4a9d80509f0cce933e8f0c765992647e05661d796bb5ee36e"
       },
       {
         "id": "liquilens:case-file:nedungadi-bank",
         "product": "liquilens",
-        "title": "The action-zone lens flagged Nedungadi Bank; the funding lens did not",
-        "dek": "Action-zone lens: HIT, first flag 41 months before the recorded failure. Funding-fragility lens: VOID because the record was not scoreable on that lens.",
+        "title": "An alarm stood in the public figures of Nedungadi Bank from 11 November 1998 up to the event",
+        "dek": "Alarm in public figures: since 11 November 1998, up to the event. Action-zone lens: HIT, first flag 29 months before the event. Funding-fragility lens: MISS, no flag before the event.",
         "url": "https://liquilens.in/replay/nedungadi-bank/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
         "publicationStatus": "PUBLISHED",
         "published": "2026-08-09T20:27:48+05:30",
-        "eventTime": "2002-11-02",
+        "eventTime": "2001-05-04",
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
         "verdicts": {
           "action_zone": "HIT",
-          "funding_fragility": "VOID"
+          "funding_fragility": "MISS"
         },
         "outcomeWindow": {
-          "end": "2002-11-02",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "end": "2001-05-04",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": false,
-        "fingerprint": "d786322885b6eefd32638c7bdad83192fdb2feae3fa354eced6a498fea56bc10"
+        "fingerprint": "e26bb31c7dae4a212f2127850f6f65346cf45c9d383998f9ac411c0301bca473"
       },
       {
         "id": "liquilens:case-file:new-india-co-operative-bank",
         "product": "liquilens",
-        "title": "The action-zone lens flagged New India Co-operative Bank; the funding lens did not",
-        "dek": "Action-zone lens: HIT, first flag 44 months before the recorded failure. Funding-fragility lens: MISS, with no pre-failure signal in this record. The source marks the case fraud-masked; reported books may not carry the hidden distress, so misses remain visible and are not reclassified.",
+        "title": "An alarm stood in the public figures of New India Co-operative Bank and had cleared before the event",
+        "dek": "Alarm in public figures: 18 September 2023 to 27 August 2024, then cleared. Action-zone lens: HIT, first flag 16 months before the event. Funding-fragility lens: MISS, no flag before the event. More trouble came to light later than it had reported. Its figures are replayed as they were reported, and a miss stays a miss.",
         "url": "https://liquilens.in/replay/new-india-co-operative-bank/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
@@ -345,7 +397,7 @@
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
@@ -355,16 +407,16 @@
         },
         "outcomeWindow": {
           "end": "2025-02-13",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": true,
-        "fingerprint": "c86cbf1feb63db6204640fe51d2e549d3b7a69a17c8c9a22b145eb7d92a5b1cc"
+        "fingerprint": "802bbc36d37b3a60f129050c57ac96ecb17d17987b0bb77b38139df6c1fb90fd"
       },
       {
         "id": "liquilens:case-file:pmc-bank",
         "product": "liquilens",
-        "title": "Both published LiquiLens lenses missed PMC Bank",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: MISS, with no pre-failure signal in this record. The source marks the case fraud-masked; reported books may not carry the hidden distress, so misses remain visible and are not reclassified.",
+        "title": "The public figures of PMC Bank raised no alarm before the event; more trouble came to light later",
+        "dek": "Alarm in public figures: none, more trouble came to light later than it had reported. Action-zone lens: MISS, no flag before the event. Funding-fragility lens: MISS, no flag before the event. More trouble came to light later than it had reported. Its figures are replayed as they were reported, and a miss stays a miss.",
         "url": "https://liquilens.in/replay/pmc-bank/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
@@ -374,7 +426,7 @@
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
@@ -384,16 +436,68 @@
         },
         "outcomeWindow": {
           "end": "2019-09-23",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": true,
-        "fingerprint": "1dfe8d4d66b743bc11e22abea8fb2efb0d4c6017f2308e466ed2899d3b11f854"
+        "fingerprint": "a33c063569b39f005758ecde73ad531ac9e2882225bf80f510ce3def5a5f114b"
+      },
+      {
+        "id": "liquilens:case-file:reliance-capital",
+        "product": "liquilens",
+        "title": "The public figures of Reliance Capital raised no alarm before the event; the next ones came out 11 days after it",
+        "dek": "Alarm in public figures: none. The action-zone lens and the funding-fragility lens weren't run on this lender.",
+        "url": "https://liquilens.in/replay/reliance-capital/",
+        "beat": "historical-institution-replay",
+        "editorialClass": "case_file",
+        "publicationStatus": "PUBLISHED",
+        "published": "2026-12-27T00:00:00+05:30",
+        "eventTime": "2019-09-09",
+        "knowledgeTime": "2026-12-27T00:00:00+05:30",
+        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
+        "contribution": "historical_case_file · misses_included",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
+        "newsworthiness": null,
+        "articleType": "case_file",
+        "pointInTimeStatus": "RECONSTRUCTED_LATER",
+        "verdicts": {},
+        "outcomeWindow": {
+          "end": "2019-09-09",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
+        },
+        "fraudMasked": false,
+        "fingerprint": "bf54d1aedaefe18b1628ba0332c5448b0cd6f9b770ab3160a0762b8e5d8c8cc7"
+      },
+      {
+        "id": "liquilens:case-file:reliance-home-finance",
+        "product": "liquilens",
+        "title": "An alarm stood in the public figures of Reliance Home Finance from 4 November 2016 up to the event",
+        "dek": "Alarm in public figures: since 4 November 2016, up to the event. The action-zone lens and the funding-fragility lens weren't run on this lender.",
+        "url": "https://liquilens.in/replay/reliance-home-finance/",
+        "beat": "historical-institution-replay",
+        "editorialClass": "case_file",
+        "publicationStatus": "PUBLISHED",
+        "published": "2026-12-27T00:00:00+05:30",
+        "eventTime": "2019-03-01",
+        "knowledgeTime": "2026-12-27T00:00:00+05:30",
+        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
+        "contribution": "historical_case_file · misses_included",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
+        "newsworthiness": null,
+        "articleType": "case_file",
+        "pointInTimeStatus": "RECONSTRUCTED_LATER",
+        "verdicts": {},
+        "outcomeWindow": {
+          "end": "2019-03-01",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
+        },
+        "fraudMasked": false,
+        "fingerprint": "428bb1f9fca94d91f446a4f95fc4521a9ddb675adc471d06f477d9ca743ffea2"
       },
       {
         "id": "liquilens:case-file:religare-finvest",
         "product": "liquilens",
-        "title": "The funding lens flagged Religare Finvest; the action-zone lens missed it",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: HIT, first flag 19 months before the recorded failure. The source marks the case fraud-masked; reported books may not carry the hidden distress, so misses remain visible and are not reclassified.",
+        "title": "The public figures of Religare Finvest raised no alarm before the event; more trouble came to light later",
+        "dek": "Alarm in public figures: none, more trouble came to light later than it had reported. Action-zone lens: HIT, first flag less than a month before the event. Funding-fragility lens: HIT, first flag 64 months before the event. More trouble came to light later than it had reported. Its figures are replayed as they were reported, and a miss stays a miss.",
         "url": "https://liquilens.in/replay/religare-finvest/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
@@ -403,65 +507,65 @@
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
         "verdicts": {
-          "action_zone": "MISS",
+          "action_zone": "HIT",
           "funding_fragility": "HIT"
         },
         "outcomeWindow": {
           "end": "2018-01-18",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": true,
-        "fingerprint": "6daa372fb7b48ce26879feb4d4ebfb5c5688c01f94334957846611c4eb656751"
+        "fingerprint": "46fa02d42bbecc35a1dddfe930ef042336253bb39e85ee67f0c9fec92c013613"
       },
       {
         "id": "liquilens:case-file:rupee-co-operative-bank",
         "product": "liquilens",
-        "title": "The action-zone lens missed Rupee Co-operative Bank; the funding lens was not scoreable",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: VOID because the record was not scoreable on that lens.",
+        "title": "Too little about Rupee Co-operative Bank is on file to judge what could be seen",
+        "dek": "Alarm in public figures: too little on file to judge. Action-zone lens: VOID because nothing could be read before the event. Funding-fragility lens: VOID because nothing could be read before the event.",
         "url": "https://liquilens.in/replay/rupee-co-operative-bank/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
         "publicationStatus": "PUBLISHED",
         "published": "2026-08-09T20:27:48+05:30",
-        "eventTime": "2013-02-22",
+        "eventTime": "2002-02-12",
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
         "verdicts": {
-          "action_zone": "MISS",
+          "action_zone": "VOID",
           "funding_fragility": "VOID"
         },
         "outcomeWindow": {
-          "end": "2013-02-22",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "end": "2002-02-12",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": false,
-        "fingerprint": "2675b3226441b89932186a9dbda31647f68413e71f675696b882cd8938a31111"
+        "fingerprint": "d49fed9aa9f3130286430a9e8c88560e35f56bc50da58e51b5eb114a7805107e"
       },
       {
         "id": "liquilens:case-file:sambandh-finserve",
         "product": "liquilens",
-        "title": "The funding lens flagged Sambandh Finserve; the action-zone lens missed it",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: HIT, first flag 52 months before the recorded failure. The source marks the case fraud-masked; reported books may not carry the hidden distress, so misses remain visible and are not reclassified.",
+        "title": "An alarm stood in the public figures of Sambandh Finserve and had cleared before the event",
+        "dek": "Alarm in public figures: 29 November 2018 to 29 February 2020, then cleared. Action-zone lens: MISS, no flag before the event. Funding-fragility lens: HIT, first flag 22 months before the event. More trouble came to light later than it had reported. Its figures are replayed as they were reported, and a miss stays a miss.",
         "url": "https://liquilens.in/replay/sambandh-finserve/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
         "publicationStatus": "PUBLISHED",
         "published": "2026-08-09T20:27:48+05:30",
-        "eventTime": "2020-10-13",
+        "eventTime": "2020-10-01",
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
@@ -470,17 +574,43 @@
           "funding_fragility": "HIT"
         },
         "outcomeWindow": {
-          "end": "2020-10-13",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "end": "2020-10-01",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": true,
-        "fingerprint": "750d1e79d3bafa3d3e3e97b16f62fcbafcf383b5cbf5f383e68e2b66c8619aae"
+        "fingerprint": "e9f4a00ddf7a653c8737b100003de8b9ba90a886c84719be01a329c0b3196195"
+      },
+      {
+        "id": "liquilens:case-file:srei",
+        "product": "liquilens",
+        "title": "An alarm stood in the public figures of Srei Equipment Finance and had cleared before the event",
+        "dek": "Alarm in public figures: 16 November 2018 to 9 November 2019, then cleared. The action-zone lens and the funding-fragility lens weren't run on this lender.",
+        "url": "https://liquilens.in/replay/srei/",
+        "beat": "historical-institution-replay",
+        "editorialClass": "case_file",
+        "publicationStatus": "PUBLISHED",
+        "published": "2026-12-27T00:00:00+05:30",
+        "eventTime": "2020-04-01",
+        "knowledgeTime": "2026-12-27T00:00:00+05:30",
+        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
+        "contribution": "historical_case_file · misses_included",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
+        "newsworthiness": null,
+        "articleType": "case_file",
+        "pointInTimeStatus": "RECONSTRUCTED_LATER",
+        "verdicts": {},
+        "outcomeWindow": {
+          "end": "2020-04-01",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
+        },
+        "fraudMasked": false,
+        "fingerprint": "a1cb5dc33a4fa1a3cf05a134def27362703544272a9aeb38cd15fa7a4ec02672"
       },
       {
         "id": "liquilens:case-file:sri-guru-raghavendra-sahakara-bank",
         "product": "liquilens",
-        "title": "Both published LiquiLens lenses missed Sri Guru Raghavendra Sahakara Bank",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: MISS, with no pre-failure signal in this record. The source marks the case fraud-masked; reported books may not carry the hidden distress, so misses remain visible and are not reclassified.",
+        "title": "The public figures of Sri Guru Raghavendra Sahakara Bank raised no alarm before the event; more trouble came to light later",
+        "dek": "Alarm in public figures: none, more trouble came to light later than it had reported. Action-zone lens: MISS, no flag before the event. Funding-fragility lens: MISS, no flag before the event. More trouble came to light later than it had reported. Its figures are replayed as they were reported, and a miss stays a miss.",
         "url": "https://liquilens.in/replay/sri-guru-raghavendra-sahakara-bank/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
@@ -490,7 +620,7 @@
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
@@ -500,16 +630,16 @@
         },
         "outcomeWindow": {
           "end": "2020-01-10",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": true,
-        "fingerprint": "fea7413093e22a7645922a1e82a3884f4e50c622866e6205e5d8e897d421c9ee"
+        "fingerprint": "9957d463c5aeec65b6016e2829d51b97274de22d9fa5bda94c324e525c4eca50"
       },
       {
         "id": "liquilens:case-file:united-western-bank",
         "product": "liquilens",
-        "title": "The action-zone lens flagged United Western Bank; the funding lens did not",
-        "dek": "Action-zone lens: HIT, first flag 63 months before the recorded failure. Funding-fragility lens: MISS, with no pre-failure signal in this record.",
+        "title": "An alarm stood in the public figures of United Western Bank from 15 November 2001 up to the event",
+        "dek": "Alarm in public figures: 15 November 1999 to 15 November 2000, then cleared; since 15 November 2001, up to the event. Action-zone lens: HIT, first flag 93 months before the event. Funding-fragility lens: MISS, no flag before the event.",
         "url": "https://liquilens.in/replay/united-western-bank/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
@@ -519,7 +649,7 @@
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
@@ -529,10 +659,36 @@
         },
         "outcomeWindow": {
           "end": "2006-09-02",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": false,
-        "fingerprint": "6ff92053ec6e9d1e48c7036fd978bb2a11e7754d75ef2a261fe4b54f3464caa6"
+        "fingerprint": "e6d83dfa9ec0da4ed2bb3600d15d2e502d6dfe750823f8b15552208dfe844427"
+      },
+      {
+        "id": "liquilens:case-file:yes-bank",
+        "product": "liquilens",
+        "title": "The public figures of Yes Bank raised no alarm before the event; the next ones came out 9 days after it",
+        "dek": "Alarm in public figures: none in time, the figures came out on 14 March 2020, after the event. The action-zone lens and the funding-fragility lens weren't run on this lender.",
+        "url": "https://liquilens.in/replay/yes-bank/",
+        "beat": "historical-institution-replay",
+        "editorialClass": "case_file",
+        "publicationStatus": "PUBLISHED",
+        "published": "2026-12-27T00:00:00+05:30",
+        "eventTime": "2020-03-05",
+        "knowledgeTime": "2026-12-27T00:00:00+05:30",
+        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
+        "contribution": "historical_case_file · misses_included",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
+        "newsworthiness": null,
+        "articleType": "case_file",
+        "pointInTimeStatus": "RECONSTRUCTED_LATER",
+        "verdicts": {},
+        "outcomeWindow": {
+          "end": "2020-03-05",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
+        },
+        "fraudMasked": false,
+        "fingerprint": "5216abad9296af8e65b96ca686abf8ebbcc871c4ef742421fa1e114fe010922e"
       }
     ],
     "seiche-dispatches": [
@@ -2118,15 +2274,15 @@
       {
         "id": "liquilens-undertow:2026-12-27",
         "product": "liquilens-undertow",
-        "title": "CRYPTO moves easier by 0.05 inside NORMAL; funding reads EROSION.",
-        "dek": "3 of 9 segments score today; HY, EQUITY, ETF, FX, CN, BSTOCK publish observations with their composites withheld. The funding overlay reads EROSION. The hottest qualifying measure is binance_btc_funding_24h, at percentile 54 of its own history; the coolest is binance_btc_basis_bp, at 3.7. Qualifying measures disagree inside at least one scored cell; every such cell's span is Agent/Desk tier today, because the span would hand back the percentile of a row the free board withholds.",
+        "title": "CRYPTO moves tighter by 0.05 inside NORMAL; funding reads EROSION.",
+        "dek": "3 of 9 segments score today; HY, EQUITY, ETF, FX, CN, BSTOCK publish observations with their composites withheld. The funding overlay reads EROSION. The hottest qualifying measure is binance_btc_basis_bp, at percentile 95.5 of its own history; the coolest is binance_btc_funding_24h, at 36.4. Qualifying measures disagree inside at least one scored cell; every such cell's span is Agent/Desk tier today, because the span would hand back the percentile of a row the free board withholds.",
         "url": "https://liquilens-undertow.com/dispatch/2026-12-27.json",
         "beat": "cross-market-liquidity",
         "editorialClass": "full_story",
         "publicationStatus": "PUBLISHED",
-        "published": "2026-12-27T02:13:10+00:00",
+        "published": "2026-12-27T08:11:08+00:00",
         "eventTime": "2026-12-27T00:00:00Z",
-        "knowledgeTime": "2026-12-27T02:13:10+00:00",
+        "knowledgeTime": "2026-12-27T08:11:08+00:00",
         "evidenceStatus": "DERIVED",
         "contribution": "within_tier_score_delta",
         "limitation": "PARTIAL means a composite is withheld: a scored tier needs at least 2 measures with 60+ eligible observations and a 21-day span each, plus a passing registered replay and no failed negative control. Dated measure reports remain available; validation failures do not clear merely by accruing more history. Research and market data, not investment advice.",
@@ -2136,7 +2292,7 @@
         "verdicts": null,
         "outcomeWindow": null,
         "fraudMasked": false,
-        "fingerprint": "41aacd914d34cfbf6cff423b25a844107d1337f7b07a57cdaa877e6bd5d8ea47"
+        "fingerprint": "07a26056ebccf4c489a3d06775e841f2782ec52e045a83280e48fb4070559a07"
       },
       {
         "id": "liquilens-undertow:2026-12-26",
@@ -2843,7 +2999,7 @@
     },
     "liquilens-case-files": {
       "state": "live",
-      "detail": "15 records"
+      "detail": "21 records"
     },
     "seiche-dispatches": {
       "state": "live",
@@ -2864,6 +3020,162 @@
   },
   "feeds": {
     "liquilens": [
+      {
+        "id": "liquilens:case-file:dhfl",
+        "product": "liquilens",
+        "title": "An alarm stood in the public figures of DHFL from 8 September 2011 up to the event",
+        "dek": "Alarm in public figures: since 8 September 2011, up to the event. The action-zone lens and the funding-fragility lens weren't run on this lender.",
+        "url": "https://liquilens.in/replay/dhfl/",
+        "beat": "historical-institution-replay",
+        "editorialClass": "case_file",
+        "publicationStatus": "PUBLISHED",
+        "published": "2026-12-27T00:00:00+05:30",
+        "eventTime": "2019-06-04",
+        "knowledgeTime": "2026-12-27T00:00:00+05:30",
+        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
+        "contribution": "historical_case_file · misses_included",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
+        "newsworthiness": null,
+        "articleType": "case_file",
+        "pointInTimeStatus": "RECONSTRUCTED_LATER",
+        "verdicts": {},
+        "outcomeWindow": {
+          "end": "2019-06-04",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
+        },
+        "fraudMasked": false,
+        "fingerprint": "408128f09d1842e46caad91f681360e38f7fe0138bd658971a129d4102b01df2"
+      },
+      {
+        "id": "liquilens:case-file:lakshmi-vilas-bank",
+        "product": "liquilens",
+        "title": "An alarm stood in the public figures of Lakshmi Vilas Bank from 28 May 2018 up to the event",
+        "dek": "Alarm in public figures: 11 November 1998 to 15 November 2000, then cleared; 15 November 2001 to 29 November 2004, then cleared; since 28 May 2018, up to the event. The action-zone lens and the funding-fragility lens weren't run on this lender.",
+        "url": "https://liquilens.in/replay/lakshmi-vilas-bank/",
+        "beat": "historical-institution-replay",
+        "editorialClass": "case_file",
+        "publicationStatus": "PUBLISHED",
+        "published": "2026-12-27T00:00:00+05:30",
+        "eventTime": "2020-11-17",
+        "knowledgeTime": "2026-12-27T00:00:00+05:30",
+        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
+        "contribution": "historical_case_file · misses_included",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
+        "newsworthiness": null,
+        "articleType": "case_file",
+        "pointInTimeStatus": "RECONSTRUCTED_LATER",
+        "verdicts": {},
+        "outcomeWindow": {
+          "end": "2020-11-17",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
+        },
+        "fraudMasked": false,
+        "fingerprint": "df0e19e23f11b847c706314fcd8030a71067301a227620b9ef498588c60ff2bd"
+      },
+      {
+        "id": "liquilens:case-file:reliance-capital",
+        "product": "liquilens",
+        "title": "The public figures of Reliance Capital raised no alarm before the event; the next ones came out 11 days after it",
+        "dek": "Alarm in public figures: none. The action-zone lens and the funding-fragility lens weren't run on this lender.",
+        "url": "https://liquilens.in/replay/reliance-capital/",
+        "beat": "historical-institution-replay",
+        "editorialClass": "case_file",
+        "publicationStatus": "PUBLISHED",
+        "published": "2026-12-27T00:00:00+05:30",
+        "eventTime": "2019-09-09",
+        "knowledgeTime": "2026-12-27T00:00:00+05:30",
+        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
+        "contribution": "historical_case_file · misses_included",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
+        "newsworthiness": null,
+        "articleType": "case_file",
+        "pointInTimeStatus": "RECONSTRUCTED_LATER",
+        "verdicts": {},
+        "outcomeWindow": {
+          "end": "2019-09-09",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
+        },
+        "fraudMasked": false,
+        "fingerprint": "bf54d1aedaefe18b1628ba0332c5448b0cd6f9b770ab3160a0762b8e5d8c8cc7"
+      },
+      {
+        "id": "liquilens:case-file:reliance-home-finance",
+        "product": "liquilens",
+        "title": "An alarm stood in the public figures of Reliance Home Finance from 4 November 2016 up to the event",
+        "dek": "Alarm in public figures: since 4 November 2016, up to the event. The action-zone lens and the funding-fragility lens weren't run on this lender.",
+        "url": "https://liquilens.in/replay/reliance-home-finance/",
+        "beat": "historical-institution-replay",
+        "editorialClass": "case_file",
+        "publicationStatus": "PUBLISHED",
+        "published": "2026-12-27T00:00:00+05:30",
+        "eventTime": "2019-03-01",
+        "knowledgeTime": "2026-12-27T00:00:00+05:30",
+        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
+        "contribution": "historical_case_file · misses_included",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
+        "newsworthiness": null,
+        "articleType": "case_file",
+        "pointInTimeStatus": "RECONSTRUCTED_LATER",
+        "verdicts": {},
+        "outcomeWindow": {
+          "end": "2019-03-01",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
+        },
+        "fraudMasked": false,
+        "fingerprint": "428bb1f9fca94d91f446a4f95fc4521a9ddb675adc471d06f477d9ca743ffea2"
+      },
+      {
+        "id": "liquilens:case-file:srei",
+        "product": "liquilens",
+        "title": "An alarm stood in the public figures of Srei Equipment Finance and had cleared before the event",
+        "dek": "Alarm in public figures: 16 November 2018 to 9 November 2019, then cleared. The action-zone lens and the funding-fragility lens weren't run on this lender.",
+        "url": "https://liquilens.in/replay/srei/",
+        "beat": "historical-institution-replay",
+        "editorialClass": "case_file",
+        "publicationStatus": "PUBLISHED",
+        "published": "2026-12-27T00:00:00+05:30",
+        "eventTime": "2020-04-01",
+        "knowledgeTime": "2026-12-27T00:00:00+05:30",
+        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
+        "contribution": "historical_case_file · misses_included",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
+        "newsworthiness": null,
+        "articleType": "case_file",
+        "pointInTimeStatus": "RECONSTRUCTED_LATER",
+        "verdicts": {},
+        "outcomeWindow": {
+          "end": "2020-04-01",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
+        },
+        "fraudMasked": false,
+        "fingerprint": "a1cb5dc33a4fa1a3cf05a134def27362703544272a9aeb38cd15fa7a4ec02672"
+      },
+      {
+        "id": "liquilens:case-file:yes-bank",
+        "product": "liquilens",
+        "title": "The public figures of Yes Bank raised no alarm before the event; the next ones came out 9 days after it",
+        "dek": "Alarm in public figures: none in time, the figures came out on 14 March 2020, after the event. The action-zone lens and the funding-fragility lens weren't run on this lender.",
+        "url": "https://liquilens.in/replay/yes-bank/",
+        "beat": "historical-institution-replay",
+        "editorialClass": "case_file",
+        "publicationStatus": "PUBLISHED",
+        "published": "2026-12-27T00:00:00+05:30",
+        "eventTime": "2020-03-05",
+        "knowledgeTime": "2026-12-27T00:00:00+05:30",
+        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
+        "contribution": "historical_case_file · misses_included",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
+        "newsworthiness": null,
+        "articleType": "case_file",
+        "pointInTimeStatus": "RECONSTRUCTED_LATER",
+        "verdicts": {},
+        "outcomeWindow": {
+          "end": "2020-03-05",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
+        },
+        "fraudMasked": false,
+        "fingerprint": "5216abad9296af8e65b96ca686abf8ebbcc871c4ef742421fa1e114fe010922e"
+      },
       {
         "id": "liquilens-india-board-2026-11-05",
         "product": "liquilens",
@@ -2959,8 +3271,8 @@
       {
         "id": "liquilens:case-file:abhyudaya-co-operative-bank",
         "product": "liquilens",
-        "title": "The action-zone lens flagged Abhyudaya Co-operative Bank; the funding lens did not",
-        "dek": "Action-zone lens: HIT, first flag 29 months before the recorded failure. Funding-fragility lens: MISS, with no pre-failure signal in this record.",
+        "title": "An alarm stood in the public figures of Abhyudaya Co-operative Bank from 15 September 2021 up to the event",
+        "dek": "Alarm in public figures: since 15 September 2021, up to the event. Action-zone lens: HIT, first flag 26 months before the event. Funding-fragility lens: MISS, no flag before the event.",
         "url": "https://liquilens.in/replay/abhyudaya-co-operative-bank/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
@@ -2970,7 +3282,7 @@
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
@@ -2980,16 +3292,16 @@
         },
         "outcomeWindow": {
           "end": "2023-11-24",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": false,
-        "fingerprint": "a5928720fa44105978ef1f56310ebe2187e939c3001170a4263537ca26decfe3"
+        "fingerprint": "af5e17aa3eca66ccfe172a7fd9f345263dadbf6df0c643242d907f184a67ba95"
       },
       {
         "id": "liquilens:case-file:altico",
         "product": "liquilens",
-        "title": "The funding lens flagged Altico; the action-zone lens missed it",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: HIT, first flag 27 months before the recorded failure.",
+        "title": "The public figures of Altico raised no alarm before the event",
+        "dek": "Alarm in public figures: none. Action-zone lens: MISS, no flag before the event. Funding-fragility lens: MISS, no flag before the event.",
         "url": "https://liquilens.in/replay/altico/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
@@ -2999,65 +3311,7 @@
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
-        "newsworthiness": null,
-        "articleType": "case_file",
-        "pointInTimeStatus": "RECONSTRUCTED_LATER",
-        "verdicts": {
-          "action_zone": "MISS",
-          "funding_fragility": "HIT"
-        },
-        "outcomeWindow": {
-          "end": "2019-09-12",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
-        },
-        "fraudMasked": false,
-        "fingerprint": "a8b2896e3fcf6201944fc8b459aee4964a0335ce3ba9ddf3c84627d088983ab1"
-      },
-      {
-        "id": "liquilens:case-file:ckp-co-operative-bank",
-        "product": "liquilens",
-        "title": "The action-zone lens missed CKP Co-operative Bank; the funding lens was not scoreable",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: VOID because the record was not scoreable on that lens.",
-        "url": "https://liquilens.in/replay/ckp-co-operative-bank/",
-        "beat": "historical-institution-replay",
-        "editorialClass": "case_file",
-        "publicationStatus": "PUBLISHED",
-        "published": "2026-08-09T20:27:48+05:30",
-        "eventTime": "2014-05-02",
-        "knowledgeTime": "2026-08-09T20:27:48+05:30",
-        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
-        "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
-        "newsworthiness": null,
-        "articleType": "case_file",
-        "pointInTimeStatus": "RECONSTRUCTED_LATER",
-        "verdicts": {
-          "action_zone": "MISS",
-          "funding_fragility": "VOID"
-        },
-        "outcomeWindow": {
-          "end": "2014-05-02",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
-        },
-        "fraudMasked": false,
-        "fingerprint": "a546b56cde57c5906ad36803214227d867a8bc3a369562a2997f9d4b4ff72ef1"
-      },
-      {
-        "id": "liquilens:case-file:first-leasing-company-of-india",
-        "product": "liquilens",
-        "title": "Both published LiquiLens lenses missed First Leasing Company of India",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: MISS, with no pre-failure signal in this record. The source marks the case fraud-masked; reported books may not carry the hidden distress, so misses remain visible and are not reclassified.",
-        "url": "https://liquilens.in/replay/first-leasing-company-of-india/",
-        "beat": "historical-institution-replay",
-        "editorialClass": "case_file",
-        "publicationStatus": "PUBLISHED",
-        "published": "2026-08-09T20:27:48+05:30",
-        "eventTime": "2013-12-02",
-        "knowledgeTime": "2026-08-09T20:27:48+05:30",
-        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
-        "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
@@ -3066,46 +3320,104 @@
           "funding_fragility": "MISS"
         },
         "outcomeWindow": {
-          "end": "2013-12-02",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "end": "2019-09-12",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
+        },
+        "fraudMasked": false,
+        "fingerprint": "26878225c3fc4252189aec0ad88f1ffef514a55514832fb5ce6f9d2e0389b008"
+      },
+      {
+        "id": "liquilens:case-file:ckp-co-operative-bank",
+        "product": "liquilens",
+        "title": "Too little about CKP Co-operative Bank is on file to judge what could be seen",
+        "dek": "Alarm in public figures: too little on file to judge. Action-zone lens: VOID because nothing could be read before the event. Funding-fragility lens: VOID because nothing could be read before the event.",
+        "url": "https://liquilens.in/replay/ckp-co-operative-bank/",
+        "beat": "historical-institution-replay",
+        "editorialClass": "case_file",
+        "publicationStatus": "PUBLISHED",
+        "published": "2026-08-09T20:27:48+05:30",
+        "eventTime": "2012-05-07",
+        "knowledgeTime": "2026-08-09T20:27:48+05:30",
+        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
+        "contribution": "historical_case_file · misses_included",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
+        "newsworthiness": null,
+        "articleType": "case_file",
+        "pointInTimeStatus": "RECONSTRUCTED_LATER",
+        "verdicts": {
+          "action_zone": "VOID",
+          "funding_fragility": "VOID"
+        },
+        "outcomeWindow": {
+          "end": "2012-05-07",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
+        },
+        "fraudMasked": false,
+        "fingerprint": "fe1e65d05724acd46c83e7e21a74d0a241fc1beda622bf98bb263500a09fa524"
+      },
+      {
+        "id": "liquilens:case-file:first-leasing-company-of-india",
+        "product": "liquilens",
+        "title": "The public figures of First Leasing Company of India raised no alarm before the event; more trouble came to light later",
+        "dek": "Alarm in public figures: none, more trouble came to light later than it had reported. Action-zone lens: MISS, no flag before the event. Funding-fragility lens: MISS, no flag before the event. More trouble came to light later than it had reported. Its figures are replayed as they were reported, and a miss stays a miss.",
+        "url": "https://liquilens.in/replay/first-leasing-company-of-india/",
+        "beat": "historical-institution-replay",
+        "editorialClass": "case_file",
+        "publicationStatus": "PUBLISHED",
+        "published": "2026-08-09T20:27:48+05:30",
+        "eventTime": "2013-09-13",
+        "knowledgeTime": "2026-08-09T20:27:48+05:30",
+        "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
+        "contribution": "historical_case_file · misses_included",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
+        "newsworthiness": null,
+        "articleType": "case_file",
+        "pointInTimeStatus": "RECONSTRUCTED_LATER",
+        "verdicts": {
+          "action_zone": "MISS",
+          "funding_fragility": "MISS"
+        },
+        "outcomeWindow": {
+          "end": "2013-09-13",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": true,
-        "fingerprint": "50e25d5b99ec3a9a9109957bb0ff4492f80b9dc5f4170492b02da8e63a26ddf9"
+        "fingerprint": "2029ab483dbddf93d899857265265e089192845336be55e3ddac7963eef4ddf6"
       },
       {
         "id": "liquilens:case-file:global-trust-bank",
         "product": "liquilens",
-        "title": "The action-zone lens flagged Global Trust Bank; the funding lens did not",
-        "dek": "Action-zone lens: HIT, first flag 25 months before the recorded failure. Funding-fragility lens: VOID because the record was not scoreable on that lens. The source marks the case fraud-masked; reported books may not carry the hidden distress, so misses remain visible and are not reclassified.",
+        "title": "An alarm stood in the public figures of Global Trust Bank from 1 July 2002 up to the event",
+        "dek": "Alarm in public figures: since 1 July 2002, up to the event. Action-zone lens: HIT, first flag 46 months before the event. Funding-fragility lens: MISS, no flag before the event. More trouble came to light later than it had reported. Its figures are replayed as they were reported, and a miss stays a miss.",
         "url": "https://liquilens.in/replay/global-trust-bank/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
         "publicationStatus": "PUBLISHED",
         "published": "2026-08-09T20:27:48+05:30",
-        "eventTime": "2004-07-24",
+        "eventTime": "2002-10-01",
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
         "verdicts": {
           "action_zone": "HIT",
-          "funding_fragility": "VOID"
+          "funding_fragility": "MISS"
         },
         "outcomeWindow": {
-          "end": "2004-07-24",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "end": "2002-10-01",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": true,
-        "fingerprint": "fe6a2f4c04001881aa4e8cc12051f8e74c140c7040c24ee32de59c3716fb046d"
+        "fingerprint": "db6a49ad87203d83b004b75b395544af4d164767b30bd8711df32ac997fea50b"
       },
       {
         "id": "liquilens:case-file:ilfs",
         "product": "liquilens",
-        "title": "The funding lens flagged IL&FS; the action-zone lens missed it",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: HIT, first flag 38 months before the recorded failure. The source marks the case fraud-masked; reported books may not carry the hidden distress, so misses remain visible and are not reclassified.",
+        "title": "An alarm stood in the public figures of IL&FS from 21 April 2017 up to the event",
+        "dek": "Alarm in public figures: since 21 April 2017, up to the event. Action-zone lens: MISS, no flag before the event. Funding-fragility lens: HIT, first flag 16 months before the event. More trouble came to light later than it had reported. Its figures are replayed as they were reported, and a miss stays a miss.",
         "url": "https://liquilens.in/replay/ilfs/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
@@ -3115,7 +3427,7 @@
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
@@ -3125,16 +3437,16 @@
         },
         "outcomeWindow": {
           "end": "2018-08-28",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": true,
-        "fingerprint": "c07d7e368cbbb30c7e2b7c2560bc635be839cacc9d5205da6bda83d2507cba9a"
+        "fingerprint": "28dcd417c92d9c11f5e06a095d40020b66bd651eba266111d614d7f3464bf4dd"
       },
       {
         "id": "liquilens:case-file:madhavpura-mercantile-co-operative-bank",
         "product": "liquilens",
-        "title": "The action-zone lens missed Madhavpura Mercantile Co-operative Bank; the funding lens was not scoreable",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: VOID because the record was not scoreable on that lens. The source marks the case fraud-masked; reported books may not carry the hidden distress, so misses remain visible and are not reclassified.",
+        "title": "Too little about Madhavpura Mercantile Co-operative Bank is on file to judge what could be seen",
+        "dek": "Alarm in public figures: too little on file to judge. Action-zone lens: VOID because nothing could be read before the event. Funding-fragility lens: VOID because nothing could be read before the event.",
         "url": "https://liquilens.in/replay/madhavpura-mercantile-co-operative-bank/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
@@ -3144,55 +3456,55 @@
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
         "verdicts": {
-          "action_zone": "MISS",
+          "action_zone": "VOID",
           "funding_fragility": "VOID"
         },
         "outcomeWindow": {
           "end": "2001-03-13",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": true,
-        "fingerprint": "3b97e5e866dc5506a03a111867e125d04c467a8f844695660b3980a74052c526"
+        "fingerprint": "3103177f34a6a3f4a9d80509f0cce933e8f0c765992647e05661d796bb5ee36e"
       },
       {
         "id": "liquilens:case-file:nedungadi-bank",
         "product": "liquilens",
-        "title": "The action-zone lens flagged Nedungadi Bank; the funding lens did not",
-        "dek": "Action-zone lens: HIT, first flag 41 months before the recorded failure. Funding-fragility lens: VOID because the record was not scoreable on that lens.",
+        "title": "An alarm stood in the public figures of Nedungadi Bank from 11 November 1998 up to the event",
+        "dek": "Alarm in public figures: since 11 November 1998, up to the event. Action-zone lens: HIT, first flag 29 months before the event. Funding-fragility lens: MISS, no flag before the event.",
         "url": "https://liquilens.in/replay/nedungadi-bank/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
         "publicationStatus": "PUBLISHED",
         "published": "2026-08-09T20:27:48+05:30",
-        "eventTime": "2002-11-02",
+        "eventTime": "2001-05-04",
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
         "verdicts": {
           "action_zone": "HIT",
-          "funding_fragility": "VOID"
+          "funding_fragility": "MISS"
         },
         "outcomeWindow": {
-          "end": "2002-11-02",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "end": "2001-05-04",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": false,
-        "fingerprint": "d786322885b6eefd32638c7bdad83192fdb2feae3fa354eced6a498fea56bc10"
+        "fingerprint": "e26bb31c7dae4a212f2127850f6f65346cf45c9d383998f9ac411c0301bca473"
       },
       {
         "id": "liquilens:case-file:new-india-co-operative-bank",
         "product": "liquilens",
-        "title": "The action-zone lens flagged New India Co-operative Bank; the funding lens did not",
-        "dek": "Action-zone lens: HIT, first flag 44 months before the recorded failure. Funding-fragility lens: MISS, with no pre-failure signal in this record. The source marks the case fraud-masked; reported books may not carry the hidden distress, so misses remain visible and are not reclassified.",
+        "title": "An alarm stood in the public figures of New India Co-operative Bank and had cleared before the event",
+        "dek": "Alarm in public figures: 18 September 2023 to 27 August 2024, then cleared. Action-zone lens: HIT, first flag 16 months before the event. Funding-fragility lens: MISS, no flag before the event. More trouble came to light later than it had reported. Its figures are replayed as they were reported, and a miss stays a miss.",
         "url": "https://liquilens.in/replay/new-india-co-operative-bank/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
@@ -3202,7 +3514,7 @@
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
@@ -3212,16 +3524,16 @@
         },
         "outcomeWindow": {
           "end": "2025-02-13",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": true,
-        "fingerprint": "c86cbf1feb63db6204640fe51d2e549d3b7a69a17c8c9a22b145eb7d92a5b1cc"
+        "fingerprint": "802bbc36d37b3a60f129050c57ac96ecb17d17987b0bb77b38139df6c1fb90fd"
       },
       {
         "id": "liquilens:case-file:pmc-bank",
         "product": "liquilens",
-        "title": "Both published LiquiLens lenses missed PMC Bank",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: MISS, with no pre-failure signal in this record. The source marks the case fraud-masked; reported books may not carry the hidden distress, so misses remain visible and are not reclassified.",
+        "title": "The public figures of PMC Bank raised no alarm before the event; more trouble came to light later",
+        "dek": "Alarm in public figures: none, more trouble came to light later than it had reported. Action-zone lens: MISS, no flag before the event. Funding-fragility lens: MISS, no flag before the event. More trouble came to light later than it had reported. Its figures are replayed as they were reported, and a miss stays a miss.",
         "url": "https://liquilens.in/replay/pmc-bank/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
@@ -3231,7 +3543,7 @@
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
@@ -3241,16 +3553,16 @@
         },
         "outcomeWindow": {
           "end": "2019-09-23",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": true,
-        "fingerprint": "1dfe8d4d66b743bc11e22abea8fb2efb0d4c6017f2308e466ed2899d3b11f854"
+        "fingerprint": "a33c063569b39f005758ecde73ad531ac9e2882225bf80f510ce3def5a5f114b"
       },
       {
         "id": "liquilens:case-file:religare-finvest",
         "product": "liquilens",
-        "title": "The funding lens flagged Religare Finvest; the action-zone lens missed it",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: HIT, first flag 19 months before the recorded failure. The source marks the case fraud-masked; reported books may not carry the hidden distress, so misses remain visible and are not reclassified.",
+        "title": "The public figures of Religare Finvest raised no alarm before the event; more trouble came to light later",
+        "dek": "Alarm in public figures: none, more trouble came to light later than it had reported. Action-zone lens: HIT, first flag less than a month before the event. Funding-fragility lens: HIT, first flag 64 months before the event. More trouble came to light later than it had reported. Its figures are replayed as they were reported, and a miss stays a miss.",
         "url": "https://liquilens.in/replay/religare-finvest/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
@@ -3260,65 +3572,65 @@
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
         "verdicts": {
-          "action_zone": "MISS",
+          "action_zone": "HIT",
           "funding_fragility": "HIT"
         },
         "outcomeWindow": {
           "end": "2018-01-18",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": true,
-        "fingerprint": "6daa372fb7b48ce26879feb4d4ebfb5c5688c01f94334957846611c4eb656751"
+        "fingerprint": "46fa02d42bbecc35a1dddfe930ef042336253bb39e85ee67f0c9fec92c013613"
       },
       {
         "id": "liquilens:case-file:rupee-co-operative-bank",
         "product": "liquilens",
-        "title": "The action-zone lens missed Rupee Co-operative Bank; the funding lens was not scoreable",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: VOID because the record was not scoreable on that lens.",
+        "title": "Too little about Rupee Co-operative Bank is on file to judge what could be seen",
+        "dek": "Alarm in public figures: too little on file to judge. Action-zone lens: VOID because nothing could be read before the event. Funding-fragility lens: VOID because nothing could be read before the event.",
         "url": "https://liquilens.in/replay/rupee-co-operative-bank/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
         "publicationStatus": "PUBLISHED",
         "published": "2026-08-09T20:27:48+05:30",
-        "eventTime": "2013-02-22",
+        "eventTime": "2002-02-12",
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
         "verdicts": {
-          "action_zone": "MISS",
+          "action_zone": "VOID",
           "funding_fragility": "VOID"
         },
         "outcomeWindow": {
-          "end": "2013-02-22",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "end": "2002-02-12",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": false,
-        "fingerprint": "2675b3226441b89932186a9dbda31647f68413e71f675696b882cd8938a31111"
+        "fingerprint": "d49fed9aa9f3130286430a9e8c88560e35f56bc50da58e51b5eb114a7805107e"
       },
       {
         "id": "liquilens:case-file:sambandh-finserve",
         "product": "liquilens",
-        "title": "The funding lens flagged Sambandh Finserve; the action-zone lens missed it",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: HIT, first flag 52 months before the recorded failure. The source marks the case fraud-masked; reported books may not carry the hidden distress, so misses remain visible and are not reclassified.",
+        "title": "An alarm stood in the public figures of Sambandh Finserve and had cleared before the event",
+        "dek": "Alarm in public figures: 29 November 2018 to 29 February 2020, then cleared. Action-zone lens: MISS, no flag before the event. Funding-fragility lens: HIT, first flag 22 months before the event. More trouble came to light later than it had reported. Its figures are replayed as they were reported, and a miss stays a miss.",
         "url": "https://liquilens.in/replay/sambandh-finserve/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
         "publicationStatus": "PUBLISHED",
         "published": "2026-08-09T20:27:48+05:30",
-        "eventTime": "2020-10-13",
+        "eventTime": "2020-10-01",
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
@@ -3327,17 +3639,17 @@
           "funding_fragility": "HIT"
         },
         "outcomeWindow": {
-          "end": "2020-10-13",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "end": "2020-10-01",
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": true,
-        "fingerprint": "750d1e79d3bafa3d3e3e97b16f62fcbafcf383b5cbf5f383e68e2b66c8619aae"
+        "fingerprint": "e9f4a00ddf7a653c8737b100003de8b9ba90a886c84719be01a329c0b3196195"
       },
       {
         "id": "liquilens:case-file:sri-guru-raghavendra-sahakara-bank",
         "product": "liquilens",
-        "title": "Both published LiquiLens lenses missed Sri Guru Raghavendra Sahakara Bank",
-        "dek": "Action-zone lens: MISS, with no pre-failure action-zone entry in this record. Funding-fragility lens: MISS, with no pre-failure signal in this record. The source marks the case fraud-masked; reported books may not carry the hidden distress, so misses remain visible and are not reclassified.",
+        "title": "The public figures of Sri Guru Raghavendra Sahakara Bank raised no alarm before the event; more trouble came to light later",
+        "dek": "Alarm in public figures: none, more trouble came to light later than it had reported. Action-zone lens: MISS, no flag before the event. Funding-fragility lens: MISS, no flag before the event. More trouble came to light later than it had reported. Its figures are replayed as they were reported, and a miss stays a miss.",
         "url": "https://liquilens.in/replay/sri-guru-raghavendra-sahakara-bank/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
@@ -3347,7 +3659,7 @@
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
@@ -3357,16 +3669,16 @@
         },
         "outcomeWindow": {
           "end": "2020-01-10",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": true,
-        "fingerprint": "fea7413093e22a7645922a1e82a3884f4e50c622866e6205e5d8e897d421c9ee"
+        "fingerprint": "9957d463c5aeec65b6016e2829d51b97274de22d9fa5bda94c324e525c4eca50"
       },
       {
         "id": "liquilens:case-file:united-western-bank",
         "product": "liquilens",
-        "title": "The action-zone lens flagged United Western Bank; the funding lens did not",
-        "dek": "Action-zone lens: HIT, first flag 63 months before the recorded failure. Funding-fragility lens: MISS, with no pre-failure signal in this record.",
+        "title": "An alarm stood in the public figures of United Western Bank from 15 November 2001 up to the event",
+        "dek": "Alarm in public figures: 15 November 1999 to 15 November 2000, then cleared; since 15 November 2001, up to the event. Action-zone lens: HIT, first flag 93 months before the event. Funding-fragility lens: MISS, no flag before the event.",
         "url": "https://liquilens.in/replay/united-western-bank/",
         "beat": "historical-institution-replay",
         "editorialClass": "case_file",
@@ -3376,7 +3688,7 @@
         "knowledgeTime": "2026-08-09T20:27:48+05:30",
         "evidenceStatus": "PERIOD_END_PROXY_CONSTRUCTION_PIT",
         "contribution": "historical_case_file · misses_included",
-        "limitation": "Filing availability is proxied rather than fully reconstructed, so this is reconstructed construction-PIT analysis, not a publication-vintage validated backtest or real-money evidence.",
+        "limitation": "A figure counts from the day it was public, or from 60 days after its period ended where no day is on record. The filings are read as they stand today, so this is reconstructed construction-PIT analysis, not a validated backtest or real-money evidence.",
         "newsworthiness": null,
         "articleType": "case_file",
         "pointInTimeStatus": "RECONSTRUCTED_LATER",
@@ -3386,10 +3698,10 @@
         },
         "outcomeWindow": {
           "end": "2006-09-02",
-          "definition": "First qualifying pre-failure signal in the published construction-PIT diagnostic."
+          "definition": "The first flag before the event in the published construction-PIT diagnostic."
         },
         "fraudMasked": false,
-        "fingerprint": "6ff92053ec6e9d1e48c7036fd978bb2a11e7754d75ef2a261fe4b54f3464caa6"
+        "fingerprint": "e6d83dfa9ec0da4ed2bb3600d15d2e502d6dfe750823f8b15552208dfe844427"
       }
     ],
     "seiche": [
@@ -4973,15 +5285,15 @@
       {
         "id": "liquilens-undertow:2026-12-27",
         "product": "liquilens-undertow",
-        "title": "CRYPTO moves easier by 0.05 inside NORMAL; funding reads EROSION.",
-        "dek": "3 of 9 segments score today; HY, EQUITY, ETF, FX, CN, BSTOCK publish observations with their composites withheld. The funding overlay reads EROSION. The hottest qualifying measure is binance_btc_funding_24h, at percentile 54 of its own history; the coolest is binance_btc_basis_bp, at 3.7. Qualifying measures disagree inside at least one scored cell; every such cell's span is Agent/Desk tier today, because the span would hand back the percentile of a row the free board withholds.",
+        "title": "CRYPTO moves tighter by 0.05 inside NORMAL; funding reads EROSION.",
+        "dek": "3 of 9 segments score today; HY, EQUITY, ETF, FX, CN, BSTOCK publish observations with their composites withheld. The funding overlay reads EROSION. The hottest qualifying measure is binance_btc_basis_bp, at percentile 95.5 of its own history; the coolest is binance_btc_funding_24h, at 36.4. Qualifying measures disagree inside at least one scored cell; every such cell's span is Agent/Desk tier today, because the span would hand back the percentile of a row the free board withholds.",
         "url": "https://liquilens-undertow.com/dispatch/2026-12-27.json",
         "beat": "cross-market-liquidity",
         "editorialClass": "full_story",
         "publicationStatus": "PUBLISHED",
-        "published": "2026-12-27T02:13:10+00:00",
+        "published": "2026-12-27T08:11:08+00:00",
         "eventTime": "2026-12-27T00:00:00Z",
-        "knowledgeTime": "2026-12-27T02:13:10+00:00",
+        "knowledgeTime": "2026-12-27T08:11:08+00:00",
         "evidenceStatus": "DERIVED",
         "contribution": "within_tier_score_delta",
         "limitation": "PARTIAL means a composite is withheld: a scored tier needs at least 2 measures with 60+ eligible observations and a 21-day span each, plus a passing registered replay and no failed negative control. Dated measure reports remain available; validation failures do not clear merely by accruing more history. Research and market data, not investment advice.",
@@ -4991,7 +5303,7 @@
         "verdicts": null,
         "outcomeWindow": null,
         "fraudMasked": false,
-        "fingerprint": "41aacd914d34cfbf6cff423b25a844107d1337f7b07a57cdaa877e6bd5d8ea47"
+        "fingerprint": "07a26056ebccf4c489a3d06775e841f2782ec52e045a83280e48fb4070559a07"
       },
       {
         "id": "liquilens-undertow:2026-12-26",
@@ -5688,7 +6000,7 @@
   "statuses": {
     "liquilens": {
       "state": "live",
-      "detail": "19 records · all 3 channels connected"
+      "detail": "25 records · all 3 channels connected"
     },
     "seiche": {
       "state": "live",
