@@ -837,7 +837,10 @@ export function selectPublicationCandidates(
     throw new Error('invalid release-policy contract')
   }
   if (mode === 'SUSPENDED') return []
-  if (mode === 'SOURCE_PUBLISHED') return array(stories).filter((story) => story?.id)
+  if (mode === 'SOURCE_PUBLISHED') {
+    // Product holds do not close the archive. A hold on one story that names this channel does.
+    return applyPublicationHolds(stories, { ...holds, products: {} }, channel)
+  }
   return applyPublicationApprovals(
     applyPublicationHolds(stories, holds, channel),
     approvals,

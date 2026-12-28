@@ -207,6 +207,10 @@ test('source-published web archive and suspended app remain independent', () => 
     stories,
   )
   assert.deepEqual(
+    selectPublicationCandidates(stories, { ...holds, stories: { held: { channels: ['site'] } } }, approvals, policy, 'site'),
+    [stories[1]],
+  )
+  assert.deepEqual(
     selectPublicationCandidates(stories, holds, approvals, policy, 'app-feed'),
     [],
   )
