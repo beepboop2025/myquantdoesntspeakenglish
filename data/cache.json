@@ -1,6 +1,6 @@
 {
   "schema": "mqdnse.feed-cache.v2",
-  "syncedAt": "2026-12-29T08:17:30.165Z",
+  "syncedAt": "2026-12-29T14:17:37.130Z",
   "channels": {
     "liquilens-desk": [
       {
@@ -2275,14 +2275,14 @@
         "id": "liquilens-undertow:2026-12-29",
         "product": "liquilens-undertow",
         "title": "Funding moves EROSION to STRAIN; segment tiers hold.",
-        "dek": "3 of 9 segments score today; HY, EQUITY, ETF, FX, CN, BSTOCK publish observations with their composites withheld. The funding overlay reads STRAIN. The hottest qualifying measure is binance_btc_basis_bp, at percentile 77.7 of its own history; the coolest is binance_btc_funding_24h, at 36.3. Qualifying measures disagree inside at least one scored cell; every such cell's span is Agent/Desk tier today, because the span would hand back the percentile of a row the free board withholds.",
+        "dek": "3 of 9 segments score today; HY, EQUITY, ETF, FX, CN, BSTOCK publish observations with their composites withheld. The funding overlay reads STRAIN. The hottest qualifying measure is binance_btc_basis_bp, at percentile 98.7 of its own history; the coolest is binance_btc_funding_24h, at 36.3. Qualifying measures disagree inside at least one scored cell; every such cell's span is Agent/Desk tier today, because the span would hand back the percentile of a row the free board withholds.",
         "url": "https://liquilens-undertow.com/dispatch/2026-12-29.json",
         "beat": "cross-market-liquidity",
         "editorialClass": "full_story",
         "publicationStatus": "PUBLISHED",
-        "published": "2026-12-29T08:12:21+00:00",
+        "published": "2026-12-29T14:11:41+00:00",
         "eventTime": "2026-12-29T00:00:00Z",
-        "knowledgeTime": "2026-12-29T08:12:21+00:00",
+        "knowledgeTime": "2026-12-29T14:11:41+00:00",
         "evidenceStatus": "DERIVED",
         "contribution": "funding_regime_change",
         "limitation": "PARTIAL means a composite is withheld: a scored tier needs at least 2 measures with 60+ eligible observations and a 21-day span each, plus a passing registered replay and no failed negative control. Dated measure reports remain available; validation failures do not clear merely by accruing more history. Research and market data, not investment advice.",
@@ -2292,7 +2292,7 @@
         "verdicts": null,
         "outcomeWindow": null,
         "fraudMasked": false,
-        "fingerprint": "396b5ee662a27e221e4b0392a1c3c9808810dc1e8c47fb55d674d6c1788076e7"
+        "fingerprint": "a3c5a4d7a45f39f5cff407992a613f1f1fa83c4f41fdf790e04c10a70cc93f43"
       },
       {
         "id": "liquilens-undertow:2026-12-28",
@@ -5286,14 +5286,14 @@
         "id": "liquilens-undertow:2026-12-29",
         "product": "liquilens-undertow",
         "title": "Funding moves EROSION to STRAIN; segment tiers hold.",
-        "dek": "3 of 9 segments score today; HY, EQUITY, ETF, FX, CN, BSTOCK publish observations with their composites withheld. The funding overlay reads STRAIN. The hottest qualifying measure is binance_btc_basis_bp, at percentile 77.7 of its own history; the coolest is binance_btc_funding_24h, at 36.3. Qualifying measures disagree inside at least one scored cell; every such cell's span is Agent/Desk tier today, because the span would hand back the percentile of a row the free board withholds.",
+        "dek": "3 of 9 segments score today; HY, EQUITY, ETF, FX, CN, BSTOCK publish observations with their composites withheld. The funding overlay reads STRAIN. The hottest qualifying measure is binance_btc_basis_bp, at percentile 98.7 of its own history; the coolest is binance_btc_funding_24h, at 36.3. Qualifying measures disagree inside at least one scored cell; every such cell's span is Agent/Desk tier today, because the span would hand back the percentile of a row the free board withholds.",
         "url": "https://liquilens-undertow.com/dispatch/2026-12-29.json",
         "beat": "cross-market-liquidity",
         "editorialClass": "full_story",
         "publicationStatus": "PUBLISHED",
-        "published": "2026-12-29T08:12:21+00:00",
+        "published": "2026-12-29T14:11:41+00:00",
         "eventTime": "2026-12-29T00:00:00Z",
-        "knowledgeTime": "2026-12-29T08:12:21+00:00",
+        "knowledgeTime": "2026-12-29T14:11:41+00:00",
         "evidenceStatus": "DERIVED",
         "contribution": "funding_regime_change",
         "limitation": "PARTIAL means a composite is withheld: a scored tier needs at least 2 measures with 60+ eligible observations and a 21-day span each, plus a passing registered replay and no failed negative control. Dated measure reports remain available; validation failures do not clear merely by accruing more history. Research and market data, not investment advice.",
@@ -5303,7 +5303,7 @@
         "verdicts": null,
         "outcomeWindow": null,
         "fraudMasked": false,
-        "fingerprint": "396b5ee662a27e221e4b0392a1c3c9808810dc1e8c47fb55d674d6c1788076e7"
+        "fingerprint": "a3c5a4d7a45f39f5cff407992a613f1f1fa83c4f41fdf790e04c10a70cc93f43"
       },
       {
         "id": "liquilens-undertow:2026-12-28",
