@@ -85,6 +85,23 @@ test('keyNumber preserves decimal captions, full-word units, and skips calendar/
   assert.equal(pausedScreen.keyNumber, undefined)
 })
 
+test('keyNumber never picks what the build check refuses: a bare year or a sentence that ends in a number', () => {
+  const investigation = (dek) => buildInterpretation(baseStory({
+    id: 'liquilens-undertow:investigation:who-buys-us-government-debt',
+    product: 'liquilens-undertow',
+    url: 'https://liquilens-undertow.com/investigations/who-buys-us-government-debt/',
+    editorialClass: 'investigation',
+    title: 'Who buys US government debt',
+    dek,
+  })).keyNumber
+  const dealers = 'In 2010 dealers took more than half of the new notes and bonds.'
+  assert.equal(investigation(`${dealers} This year they took 13 percent, and investment funds took 72.`), undefined)
+  assert.deepEqual(investigation(`${dealers} This year they took 13% of them.`), {
+    value: '13%',
+    label: 'This year they took 13% of them.',
+  })
+})
+
 test('Undertow source-grounded translations handle withheld-composite daily dispatches and preserve decimal extremes', () => {
   const common = {
     product: 'liquilens-undertow',
