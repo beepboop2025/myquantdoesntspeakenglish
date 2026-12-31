@@ -1009,12 +1009,16 @@ function keyNumber(value) {
     if (/[A-Za-z0-9_]/.test(next)) continue
     if (next === '-' && /[A-Za-z]/.test(summary[end + 1] || '')) continue
     if (dateSpans.some(([from, to]) => start < to && end > from)) continue
-    return {
-      value: match[0].trim(),
-      label: sentenceAround(summary, start, match[0].length),
-    }
+    const number = { value: match[0].trim(), label: sentenceAround(summary, start, match[0].length) }
+    if (!refusedByVerifier(number)) return number
   }
   return null
+}
+
+// verify-build.mjs stops the whole build on such a figure (a bare year, a cut-off unit or a sentence that ends in "72."),
+// so never pick one: take the story's next number, or none.
+function refusedByVerifier({ value, label }) {
+  return /^(?:19|20)\d\d$/.test(value) || /\d\s+[a-z]$/i.test(value) || /\d\.$/.test(label)
 }
 
 function reviewedKeyNumber(value) {
